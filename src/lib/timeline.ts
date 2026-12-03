@@ -13,9 +13,9 @@ import {clamp, easeOutCubic, range} from './math';
  * installations, T1–T2 installations → tiles, T2–END tiles → finished room.
  */
 
-/** End of shot 01: frame 124 of the 24 fps sequence (source join at 129/25 s). */
-export const T1 = 124 / FPS;
-/** End of shot 02: frame 247 of the 24 fps sequence (source join at 258/25 s). */
+/** Last frame of shot 01: frame 123 of the 24 fps sequence (shot 02 starts at 124, source join 129/25 s). */
+export const T1 = 123 / FPS;
+/** Last frame of shot 02: frame 247 of the 24 fps sequence (shot 03 starts at 248, source join 258/25 s). */
 export const T2 = 247 / FPS;
 export const END = DURATION;
 
@@ -62,14 +62,14 @@ export const OUTRO_IN: [number, number] = [0.92, 0.97];
  * keep it in view when a card narrows the film, and to steer the crop on
  * portrait phones. Read off the hold frames:
  * - 0: the stripped back wall;
- * - T1: the new pipework between the WC frame and the shower riser;
+ * - T1: the new pipework between the WC frame and the shower riser, first tile row below;
  * - T2: the tiled wall with its levelling wedges, card on the right;
  * - END: round LED mirror and the glass shower, card on the left.
  */
 export const FOCAL: [t: number, x: number, y: number][] = [
   [0, 0.5, 0.48],
-  [T1, 0.48, 0.56],
-  [T2, 0.48, 0.52],
+  [T1, 0.47, 0.58],
+  [T2, 0.5, 0.52],
   [END, 0.58, 0.44],
 ];
 
