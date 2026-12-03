@@ -8,6 +8,7 @@ import {Footer} from './components/Footer';
 import {QuoteDrawer} from './components/QuoteDrawer';
 import {MobileBar} from './components/MobileBar';
 import {Preloader} from './components/Preloader';
+import {AutoplayControls} from './components/AutoplayControls';
 
 export default function App() {
   const reduced = useReducedMotion();
@@ -26,6 +27,7 @@ export default function App() {
       </main>
       <Footer />
       <MobileBar />
+      <AutoplayControls />
       <QuoteDrawer />
       <div className="grain" aria-hidden />
     </div>

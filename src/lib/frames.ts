@@ -7,7 +7,8 @@
  * finished bathroom). Shots 01 and 02 end on a held frame that repeats the one
  * before it; that duplicate is dropped at each join (388 frames), then the
  * sequence is resampled to 24 fps. Desktop frames keep the full 1920 px source
- * width, phone frames are 1080 px; both get a light unsharp pass.
+ * width (WebP q80, the most that fits 50 MB), phone frames are 1080 px (q85);
+ * both get a light unsharp pass (unsharp=5:5:0.6, luma only).
  */
 
 export const FRAME_COUNT = 372;

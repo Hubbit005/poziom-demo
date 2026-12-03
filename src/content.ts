@@ -45,9 +45,9 @@ export type Stage = {
   eyebrow: string;
   name: [string, string];
   subtitle: string;
-  description: string;
-  image: string;
   specs: [label: string, value: string][];
+  /** The price-list row the stage window links to (its first spec, in full). */
+  priceRow: string;
 };
 
 export const media = (f: string) => `${import.meta.env.BASE_URL}media/${f}`;
@@ -59,14 +59,12 @@ export const stages: Stage[] = [
     eyebrow: 'Etap 1',
     name: ['Skuwanie', 'i instalacje'],
     subtitle: 'Hydraulika, elektryka, wyrównanie podłoża',
-    description:
-      'Skuwamy starą zabudowę do surowej ściany, przerabiamy hydraulikę i elektrykę, podnosimy i wyrównujemy podłoże. Dopiero na takiej bazie płytki leżą równo latami.',
-    image: media('etap-instalacje.webp'),
     specs: [
       ['Punkt wod-kan', 'od 850 zł'],
       ['Posadzka', 'od 120 zł/m²'],
       ['Czas', 'ok. 1 tydzień'],
     ],
+    priceRow: 'Punkt wodno-kanalizacyjny z materiałem',
   },
   {
     id: 'plytki',
@@ -74,14 +72,12 @@ export const stages: Stage[] = [
     eyebrow: 'Etap 2',
     name: ['Płytki', 'wielkoformatowe'],
     subtitle: 'Gres 120 × 60 cm, glazura, mozaika',
-    description:
-      'Duży format nie wybacza błędów. Każdą płytkę poziomujemy systemem klinów, a fugi trzymają jedną linię przez całą ścianę.',
-    image: media('etap-plytki.webp'),
     specs: [
       ['Glazura', 'od 105 zł/m²'],
       ['Gres 120 × 60', 'od 160 zł/m²'],
       ['Mozaika', 'od 230 zł/m²'],
     ],
+    priceRow: 'Układanie glazury',
   },
   {
     id: 'montaz',
@@ -89,21 +85,17 @@ export const stages: Stage[] = [
     eyebrow: 'Etap 3',
     name: ['Montaż', 'i odbiór'],
     subtitle: 'Kabina, WC podwieszane, lustro LED',
-    description:
-      'Montujemy kabinę, stelaż i ceramikę, silikonujemy, sprzątamy i oddajemy łazienkę gotową do używania. Odbiór robimy razem z klientem, punkt po punkcie.',
-    image: media('lazienka-loft.webp'),
     specs: [
       ['Kabina', 'od 500 zł'],
       ['WC ze stelażem', 'od 350 zł'],
       ['Cały remont', '3–6 tygodni'],
     ],
+    priceRow: 'Montaż kabiny prysznicowej',
   },
 ];
 
-export const stageCard = {
-  cta: 'Bezpłatna wycena',
-  note: 'Ceny orientacyjne robocizny',
-  caption: (index: string) => `Etap ${index} · Gorzów`,
+export const stageWindow = {
+  link: 'Zobacz usługę',
 };
 
 export const outro = {
