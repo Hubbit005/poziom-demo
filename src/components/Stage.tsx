@@ -89,18 +89,17 @@ export function Stage({onProgress}: Props) {
     let outroK = -1;
     let railState = '';
 
+    /** Glass window in: fade, a 24 px slide from its side (up from below on phones) and an unblur. */
     const styleCard = (el: HTMLElement, e: number, side: 'left' | 'right', isMobile: boolean) => {
-      const off = (1 - e) * 100;
+      const off = (1 - e) * 24;
+      el.style.opacity = e.toFixed(3);
       el.style.transform = isMobile
-        ? `translate3d(0, ${off}%, 0)`
-        : `translate3d(${side === 'left' ? -off : off}%, 0, 0)`;
+        ? `translate3d(0, ${off.toFixed(1)}px, 0)`
+        : `translate3d(${(side === 'left' ? -off : off).toFixed(1)}px, 0, 0)`;
       el.style.visibility = e < 0.002 ? 'hidden' : 'visible';
       el.style.pointerEvents = e > 0.6 ? 'auto' : 'none';
-      el.querySelectorAll<HTMLElement>('[data-k]').forEach((n, i) => {
-        const t = clamp((e - 0.3 - i * 0.06) / 0.45);
-        n.style.opacity = String(t);
-        n.style.transform = `translate3d(0, ${(1 - t) * 22}px, 0)`;
-      });
+      const body = el.querySelector<HTMLElement>('[data-body]');
+      if (body) body.style.filter = e > 0.995 ? 'none' : `blur(${((1 - e) * 8).toFixed(2)}px)`;
     };
 
     const tick = (now: number) => {
@@ -164,12 +163,14 @@ export function Stage({onProgress}: Props) {
       // Stage rail
       const chapter = u < 0.12 || u > 0.9 ? -1 : u < 0.45 ? 0 : u < 0.72 ? 1 : 2;
       const fill = range(u, 0.12, 0.9);
-      const rs = `${chapter}|${fill.toFixed(3)}`;
+      const quiet = active >= 0 && CARDS[active].side === 'right' && activeE > 0.02;
+      const rs = `${chapter}|${fill.toFixed(3)}|${quiet}`;
       if (rs !== railState && railRef.current) {
         railState = rs;
         const rail = railRef.current;
         rail.style.opacity = chapter < 0 ? '0' : '1';
         rail.style.setProperty('--fill', fill.toFixed(4));
+        rail.toggleAttribute('data-quiet', quiet);
         rail.querySelectorAll<HTMLElement>('[data-ch]').forEach((n, i) => n.toggleAttribute('data-on', i === chapter));
       }
 
@@ -183,30 +184,16 @@ export function Stage({onProgress}: Props) {
       const img = nearest(frameIndex);
       if (!img) return;
 
-      // Region left for the film once a card is in.
-      let rx = 0;
-      let ry = 0;
-      let rw = W;
-      let rh = H;
-      if (active >= 0) {
-        const card = cardRefs.current[active];
-        if (isMobile) {
-          rh = H - (card?.offsetHeight ?? H * 0.66) * activeE;
-        } else {
-          const cw = (card?.offsetWidth ?? W * 0.42) * activeE;
-          rw = W - cw;
-          if (CARDS[active].side === 'left') rx = cw;
-        }
-      }
-
       const [fx, fy] = focalAt(playhead);
       // Lean in while a card is open, plus a slow drift through each hold.
+      // Kept small: from 1920 px wide the cover fit is already 1:1, so any
+      // zoom there upsamples the frame.
       const hold = active >= 0 ? holdAmount(u, CARDS[active]) : 0;
-      const zoom = 1 + 0.03 * activeE + 0.015 * hold * activeE;
+      const zoom = 1 + 0.015 * activeE + 0.015 * hold * activeE;
 
       // Every frame paints opaque over the last: no motion-blur trail.
       ctx.globalAlpha = 1;
-      draw(img, rx, ry, rw, rh, fx, fy, zoom);
+      draw(img, 0, 0, W, H, fx, fy, zoom);
 
       // Dim under the outro type.
       if (ok > 0) {

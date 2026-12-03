@@ -58,9 +58,9 @@ export const HERO_OUT: [number, number] = [0.006, 0.07];
 export const OUTRO_IN: [number, number] = [0.92, 0.97];
 
 /**
- * Where the subject sits in the 16:9 frame (0–1) at each film second. Used to
- * keep it in view when a card narrows the film, and to steer the crop on
- * portrait phones. Read off the hold frames:
+ * Where the subject sits in the 16:9 frame (0–1) at each film second. The
+ * cover crop and the lean-in at each stage centre on it, which matters most
+ * on portrait phones. The stage windows stay clear of it. Read off the hold frames:
  * - 0: the stripped back wall;
  * - T1: the new pipework between the WC frame and the shower riser, first tile row below;
  * - T2: the tiled wall with its levelling wedges, card on the right;

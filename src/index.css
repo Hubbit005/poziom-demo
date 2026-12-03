@@ -134,6 +134,37 @@ body {
   100% { transform: translate3d(0, 0, 0); }
 }
 
+/* Stage window: frosted glass over the full-screen film. The tint is the
+   one knob for legibility: darken it, never the film. 0.35 fell to 3.4:1
+   for body text over the bright concrete of stage 1; 0.55 keeps every line
+   at 4.9:1 or better on all three stages, desktop and phone. */
+.glass {
+  --glass-tint: 0.55;
+  background: rgb(14 14 14 / var(--glass-tint));
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.5);
+}
+/* Phones: while the tour's controls are up, the window floats above them. */
+@media (max-width: 767px) {
+  html[data-autoplay] .stage-window {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom) + 64px);
+  }
+}
+
+/* Price-list row picked from a stage window */
+#cennik tbody tr > * {
+  transition: background-color 0.6s var(--ease-silk), box-shadow 0.6s var(--ease-silk);
+}
+#cennik tbody tr[data-flash] > * {
+  background-color: rgb(245 196 0 / 0.28);
+}
+#cennik tbody tr[data-flash] > th {
+  box-shadow: inset 4px 0 0 var(--color-level);
+}
+
 /* Level-yellow glint that sweeps across buttons */
 @keyframes glint {
   0% { transform: translateX(-120%) skewX(-18deg); }

@@ -1,9 +1,15 @@
 import type {CSSProperties, ReactNode} from 'react';
-import {contact, cta, howWeWork, pricing, project, reviews, services} from '../content';
+import {contact, cta, howWeWork, pricing, project, reviews, services, stages} from '../content';
 import {quoteStore} from '../lib/quote';
 import {useReveals} from '../hooks/useReveals';
 import {BeforeAfter} from './BeforeAfter';
 import {Process} from './Process';
+
+/** Rows a stage window links to get `cennik-<stage id>`, e.g. `cennik-plytki`. */
+const rowId = (label: string) => {
+  const stage = stages.find((s) => s.priceRow === label);
+  return stage ? `cennik-${stage.id}` : undefined;
+};
 
 const d = (ms: number) => ({'--d': `${ms}ms`}) as CSSProperties;
 
@@ -180,7 +186,11 @@ export function Showcase() {
               </thead>
               <tbody>
                 {pricing.rows.map(([k, v]) => (
-                  <tr key={k} className="border-t border-ink/10 transition-colors hover:bg-bone">
+                  <tr
+                    key={k}
+                    id={rowId(k)}
+                    className="scroll-mt-[35svh] border-t border-ink/10 transition-colors hover:bg-bone"
+                  >
                     <th scope="row" className="px-5 py-4 text-[14.5px] font-medium md:px-8 md:py-5 md:text-[16px]">
                       {k}
                     </th>
