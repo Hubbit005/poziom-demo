@@ -3,8 +3,11 @@
  * scrubbing a <video> means async seeks that drop under fast scrolling, while
  * pre-decoded bitmaps make picking a frame an array index.
  *
- * Source: three 25 fps shots (raw room → installations → tiles → finished
- * bathroom) joined with the duplicated join frame removed, resampled to 24 fps.
+ * Source: three 25 fps shots of 130 frames (raw room → installations → tiles →
+ * finished bathroom). Shots 01 and 02 end on a held frame that repeats the one
+ * before it; that duplicate is dropped at each join (388 frames), then the
+ * sequence is resampled to 24 fps. Desktop frames keep the full 1920 px source
+ * width, phone frames are 1080 px; both get a light unsharp pass.
  */
 
 export const FRAME_COUNT = 372;

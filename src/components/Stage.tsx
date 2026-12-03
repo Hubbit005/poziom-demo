@@ -114,9 +114,7 @@ export function Stage({onProgress}: Props) {
       const target = REMAP.at(u);
       const diff = target - playhead;
       const step = Math.max(1.25, Math.abs(diff) * 3.2) * dt;
-      const prev = playhead;
       playhead = Math.abs(diff) <= step ? target : playhead + Math.sign(diff) * step;
-      const velocity = Math.abs(playhead - prev) / Math.max(dt, 1e-3); // film-seconds per second
 
       // Cards
       let active = -1;
@@ -204,19 +202,11 @@ export function Stage({onProgress}: Props) {
       const [fx, fy] = focalAt(playhead);
       // Lean in while a card is open, plus a slow drift through each hold.
       const hold = active >= 0 ? holdAmount(u, CARDS[active]) : 0;
-      const zoom = 1 + 0.06 * activeE + 0.035 * hold * activeE;
+      const zoom = 1 + 0.03 * activeE + 0.015 * hold * activeE;
 
-      // Motion blur at speed: let the previous frame linger.
-      const persist = clamp((velocity - 2.2) * 0.07, 0, 0.55);
-      if (persist > 0.01 && active < 0) {
-        ctx.globalAlpha = 1 - persist;
-        draw(img, rx, ry, rw, rh, fx, fy, zoom);
-        ctx.globalAlpha = 1;
-        dirty = true; // keep painting until the trail settles
-      } else {
-        ctx.globalAlpha = 1;
-        draw(img, rx, ry, rw, rh, fx, fy, zoom);
-      }
+      // Every frame paints opaque over the last: no motion-blur trail.
+      ctx.globalAlpha = 1;
+      draw(img, rx, ry, rw, rh, fx, fy, zoom);
 
       // Dim under the outro type.
       if (ok > 0) {
