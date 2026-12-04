@@ -18,7 +18,7 @@ export function Footer() {
   };
 
   return (
-    <footer ref={ref} className="relative overflow-hidden bg-ink px-5 pt-[clamp(64px,10vh,120px)] pb-8 text-bone max-md:pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:px-10">
+    <footer ref={ref} className="relative overflow-hidden bg-marble px-5 pt-[clamp(64px,10vh,120px)] pb-8 text-bone max-md:pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:px-10 md:pb-[120px]">
       <div className="mx-auto max-w-[1680px]">
         <div className="grid gap-10 md:grid-cols-12">
           <div data-reveal className="md:col-span-5">
@@ -60,7 +60,7 @@ export function Footer() {
 
           {footer.columns.map(([title, links], i) => (
             <div key={title} data-reveal style={{'--d': `${(i + 1) * 90}ms`} as CSSProperties} className="md:col-span-2">
-              <p className="label text-bone/50">{title}</p>
+              <p className="label text-bone/65">{title}</p>
               <ul className="mt-4 space-y-2.5">
                 {links.map(([l, href]) => (
                   <li key={l}>
@@ -74,7 +74,7 @@ export function Footer() {
           ))}
 
           <div data-reveal style={{'--d': '270ms'} as CSSProperties} className="md:col-span-3">
-            <p className="label text-bone/50">Kontakt</p>
+            <p className="label text-bone/65">Kontakt</p>
             <address className="mt-4 space-y-2.5 text-[13.5px] text-bone/80 not-italic">
               <p>
                 {contact.street}
@@ -107,12 +107,12 @@ export function Footer() {
         </div>
         {/* The level line under the wordmark */}
         <div className="relative mt-5 h-px bg-level/70" aria-hidden>
-          <span className="absolute top-1/2 left-1/2 h-2.5 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border border-level bg-ink">
+          <span className="absolute top-1/2 left-1/2 h-2.5 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border border-level bg-marble">
             <span className="absolute top-1/2 left-1/2 h-1.5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-level" />
           </span>
         </div>
 
-        <div className="mt-8 flex flex-col gap-3 border-t border-bone/10 pt-6 text-[11.5px] text-bone/50 md:flex-row md:justify-between">
+        <div className="mt-8 flex flex-col gap-3 border-t border-bone/10 pt-6 text-[11.5px] text-bone/65 md:flex-row md:justify-between">
           <p>
             © 2026 {brand.name} · {brand.owner}
           </p>

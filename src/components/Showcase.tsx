@@ -17,14 +17,14 @@ const d = (ms: number) => ({'--d': `${ms}ms`}) as CSSProperties;
 function Head({n, eyebrow, title, aside}: {n: string; eyebrow: string; title: [string, string]; aside?: ReactNode}) {
   return (
     <div>
-      <div data-reveal className="ruler text-ink" aria-hidden />
+      <div data-reveal className="ruler text-marble" aria-hidden />
       <div className="mt-6 grid gap-6 md:grid-cols-12 md:items-end">
         <div className="md:col-span-8">
           <p data-reveal className="label flex items-center gap-2 text-ink/60">
             <span className="inline-block h-2 w-5 rounded-full bg-level" aria-hidden />
             {n} · {eyebrow}
           </p>
-          <h2 data-reveal style={d(80)} className="display mt-4 text-[clamp(40px,6.4vw,120px)]">
+          <h2 data-reveal style={d(80)} className="display mt-4 text-[clamp(40px,6.4vw,120px)] text-marble">
             {title[0]}
             <br />
             <em>{title[1]}</em>
@@ -171,7 +171,7 @@ export function Showcase() {
         {/* ---- Cennik ----------------------------------------------------- */}
         <div id="cennik" className="mt-[clamp(80px,14vh,160px)] scroll-mt-20">
           <Head n="04" eyebrow={pricing.eyebrow} title={pricing.title as [string, string]} />
-          <div data-reveal className="mt-[clamp(28px,5vh,56px)] overflow-hidden rounded-[24px] bg-bone-2">
+          <div data-reveal className="fab-gutter mt-[clamp(28px,5vh,56px)] overflow-hidden rounded-[24px] bg-bone-2">
             <table className="w-full text-left">
               <caption className="sr-only">Cennik robocizny</caption>
               <thead>

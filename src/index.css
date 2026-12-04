@@ -12,7 +12,12 @@
   --color-mist: #8e8e8a;
   --color-graphite: #2b2b2b;
   --color-level: #f5c400;
+  --color-level-hi: #ffd633;
   --color-level-deep: #b88e00;
+  /* Support colour: the green stone of the finished bathroom. Surfaces and
+     hairlines only, never buttons, action links or the film. */
+  --color-marble: #1e3a32;
+  --color-marble-2: #2b4a40;
 
   --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -72,10 +77,10 @@ body {
   color: var(--color-level);
 }
 /* On ivory, yellow type has no contrast: the accent becomes a level-yellow
-   marker under ink type instead. */
+   marker under marble type instead (10.8:1 on bone). */
 .on-light .display em,
 .on-light .display .it {
-  color: var(--color-ink);
+  color: var(--color-marble);
   background: linear-gradient(transparent 58%, var(--color-level) 58%, var(--color-level) 92%, transparent 92%);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -188,7 +193,134 @@ body {
 }
 
 
+/* ---- Hero ------------------------------------------------------------------ */
+
+/* No dimming over the wall: a soft shadow under the type alone. */
+.hero-type {
+  text-shadow: 0 2px 28px rgb(0 0 0 / 0.35);
+}
+/* A soft, blurred pool of shadow behind each block of hero type, with no
+   visible edge. Sized so the headline holds 3:1 or better on the frame. */
+.hero-shade {
+  background: radial-gradient(closest-side, rgb(14 14 14 / 0.62), rgb(14 14 14 / 0.56) 55%, rgb(14 14 14 / 0.3) 82%, transparent);
+  filter: blur(28px);
+}
+/* Yellow is for actions: the accent word stays bone with a thin level line. */
+.display .hero-accent {
+  color: var(--color-bone);
+  text-decoration: underline;
+  text-decoration-color: var(--color-level);
+  text-decoration-thickness: 0.045em;
+  text-underline-offset: 0.07em;
+  text-decoration-skip-ink: none;
+}
+
+/* ---- Chrome that waits its turn -------------------------------------------
+   html[data-nav]: the renovation is finished (Stage). html[data-cta]: the
+   hero's quote button has gone (Stage). Until data-chrome-ready the first
+   state applies without a transition. Hidden means hidden for the keyboard
+   too: visibility flips after the fade. */
+.site-nav,
+.quote-float {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.5s var(--ease-silk),
+    transform 0.5s var(--ease-silk),
+    visibility 0s linear 0.5s;
+}
+.site-nav {
+  transform: translate3d(0, -12px, 0);
+}
+.quote-float {
+  transform: scale(0.96);
+  transform-origin: 100% 100%;
+}
+html[data-nav] .site-nav,
+html[data-cta] .quote-float {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    opacity 0.5s var(--ease-silk),
+    transform 0.5s var(--ease-silk),
+    visibility 0s;
+}
+html:not([data-chrome-ready]) .site-nav,
+html:not([data-chrome-ready]) .quote-float {
+  transition: none;
+}
+
+/* ---- The quote button ------------------------------------------------------ */
+
+.quote-cta {
+  /* Thin dark ring (holds on ivory) + level-yellow glow. */
+  box-shadow:
+    0 0 0 1px rgb(14 14 14 / 0.2),
+    0 10px 30px -8px rgb(245 196 0 / 0.45);
+  transition:
+    transform 0.35s var(--ease-silk),
+    background-color 0.35s var(--ease-silk),
+    box-shadow 0.35s var(--ease-silk);
+}
+.quote-cta:hover {
+  transform: translate3d(0, -2px, 0);
+  background-color: var(--color-level-hi);
+  box-shadow:
+    0 0 0 1px rgb(14 14 14 / 0.2),
+    0 14px 34px -8px rgb(245 196 0 / 0.55);
+}
+/* A white glint (a yellow one vanishes on yellow), on its own every 6 s. */
+.quote-cta.glint::after {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: glint-loop 6s var(--ease-silk) 1.5s infinite;
+}
+@keyframes glint-loop {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  18%, 100% { transform: translateX(320%) skewX(-18deg); }
+}
+/* After the tour: one nudge to say "now ask for a quote". */
+html[data-pulse] .quote-cta {
+  animation: cta-pulse 1.1s var(--ease-silk);
+}
+@keyframes cta-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 1px rgb(14 14 14 / 0.2), 0 10px 30px -8px rgb(245 196 0 / 0.45); }
+  40% { transform: scale(1.06); box-shadow: 0 0 0 1px rgb(14 14 14 / 0.2), 0 14px 46px -4px rgb(245 196 0 / 0.85); }
+}
+
+/* Keeps the price list clear of the floating quote button (desktop). */
+@media (min-width: 768px) {
+  .fab-gutter {
+    margin-right: max(0px, calc(252px - (100vw - min(100vw, 1680px)) / 2 - 40px));
+  }
+}
+
+/* ---- The tour ---------------------------------------------------------------- */
+
+/* Stage windows and the camera's lean-in stay out of the time-lapse. */
+html[data-autoplay] .stage-window {
+  display: none;
+}
+/* Holding the film: no selection, no callout, no image drag. */
+html[data-autoplay] #film {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.tour-badge {
+  opacity: 0;
+  transition: opacity 0.15s linear;
+}
+html[data-fast] .tour-badge {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .grain { animation: none; }
+  .quote-cta.glint::after { animation: none; }
+  html[data-pulse] .quote-cta { animation: none; }
+  .site-nav, .quote-float { transition: none; }
   [data-reveal] { transition: none; opacity: 1; transform: none; filter: none; }
 }

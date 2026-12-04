@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
-import {startScroll} from './lib/scroll';
+import {scrollToY, startScroll} from './lib/scroll';
 import {useReducedMotion} from './hooks/useReducedMotion';
 import {Nav} from './components/Nav';
 import {Stage} from './components/Stage';
@@ -9,6 +9,7 @@ import {QuoteDrawer} from './components/QuoteDrawer';
 import {MobileBar} from './components/MobileBar';
 import {Preloader} from './components/Preloader';
 import {AutoplayControls} from './components/AutoplayControls';
+import {FloatingQuote} from './components/QuoteCta';
 
 export default function App() {
   const reduced = useReducedMotion();
@@ -16,6 +17,19 @@ export default function App() {
   const onProgress = useCallback((p: number) => setProgress((cur) => Math.max(cur, p)), []);
 
   useEffect(() => startScroll(reduced), [reduced]);
+
+  // Opened on a section link (e.g. #cennik): land there at once.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash.length < 2) return;
+    const raf = requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>(hash);
+      if (!el) return;
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      scrollToY(el.getBoundingClientRect().top + window.scrollY - margin);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   return (
     <div id="top">
@@ -27,6 +41,7 @@ export default function App() {
       </main>
       <Footer />
       <MobileBar />
+      <FloatingQuote />
       <AutoplayControls />
       <QuoteDrawer />
       <div className="grain" aria-hidden />

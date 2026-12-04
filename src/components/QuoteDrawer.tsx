@@ -126,7 +126,7 @@ export function QuoteDrawer() {
         aria-hidden={!open}
         inert={!open}
         data-lenis-prevent
-        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-[500px] flex-col bg-ink-2 text-bone transition-transform duration-[900ms] ease-drawer ${
+        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-[500px] flex-col bg-marble text-bone transition-transform duration-[900ms] ease-drawer ${
           open ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
@@ -148,7 +148,7 @@ export function QuoteDrawer() {
               <p className="display text-[clamp(32px,6vw,44px)]">
                 Dziękujemy. <em>Oddzwonimy</em> w ciągu 24 godzin.
               </p>
-              <p className="mt-4 text-[12.5px] text-bone/55">{quote.demo}</p>
+              <p className="mt-4 text-[12.5px] text-bone/65">{quote.demo}</p>
               <button type="button" onClick={() => quoteStore.close()} className="label mt-8 h-12 rounded-full bg-bone px-8 text-ink">
                 Zamknij
               </button>
@@ -290,7 +290,7 @@ export function QuoteDrawer() {
               <button type="submit" className="glint label h-13 w-full rounded-full bg-level py-4 text-ink">
                 <span className="relative z-10">Wyślij prośbę o wycenę</span>
               </button>
-              <p className="mt-3 text-center text-[11px] text-bone/45">{quote.demo}</p>
+              <p className="mt-3 text-center text-[11px] text-bone/65">{quote.demo}</p>
             </div>
           </form>
         )}
@@ -320,9 +320,9 @@ function Field({
   children: ReactNode;
 }) {
   const head = (
-    <span className="label mb-2 flex items-baseline justify-between text-bone/60">
+    <span className="label mb-2 flex items-baseline justify-between text-bone/70">
       <span>{label}</span>
-      {hint && <span className="text-bone/35 normal-case tracking-normal">{hint}</span>}
+      {hint && <span className="text-bone/55 normal-case tracking-normal">{hint}</span>}
     </span>
   );
   const err = error && (

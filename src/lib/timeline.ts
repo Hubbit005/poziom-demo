@@ -33,6 +33,11 @@ export const BEATS: Beat[] = [
 
 export const REMAP = createRemap(BEATS, DURATION);
 
+/** Scroll progress where the film starts moving (the end of the hero hold). */
+export const U_FILM_START = BEATS.reduce((u, b) => (b[1] <= 0 ? b[0] : u), 0);
+/** Scroll progress where the film first reaches END: the renovation is finished. */
+export const U_DONE = BEATS.find((b) => b[1] >= END)![0];
+
 export type CardWindow = {inA: number; inB: number; outA: number; outB: number; side: 'left' | 'right'};
 
 export const CARDS: CardWindow[] = [
