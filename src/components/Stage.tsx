@@ -152,16 +152,19 @@ export function Stage({onProgress}: Props) {
         start = 72;
       }
       // Too big for the space: the whole block scales down together.
-      const font = Math.min(start, (r - l) / blockW, (b - t) / blockH);
+      // Whole pixels everywhere (half pixels for the size): type on a
+      // fractional offset or in a transformed layer renders soft and uneven.
+      const font = Math.floor(Math.min(start, (r - l) / blockW, (b - t) / blockH) * 2) / 2;
       if (font < 8) return;
-      const x = l;
-      const y = t;
-      block.style.fontSize = `${font.toFixed(2)}px`;
-      block.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      const x = Math.round(l);
+      const y = Math.round(t);
+      block.style.fontSize = `${font}px`;
+      block.style.left = `${x}px`;
+      block.style.top = `${y}px`;
       block.style.visibility = 'visible';
 
       const head = font * HEAD_K;
-      const hy = y + headTop * font;
+      const hy = Math.round(y + headTop * font);
       const d = Math.min(2, window.devicePixelRatio || 1);
       sign = {
         bmp: renderSign(hero.sign, head, d),
@@ -208,12 +211,12 @@ export function Stage({onProgress}: Props) {
       ctx.globalCompositeOperation = 'multiply';
       ctx.globalAlpha = PAINT_ALPHA * alpha;
       ctx.drawImage(sign.bmp.paint, dx, dy, dw, dh);
-      reliefOver(sign.bmp.paint, 0.3);
+      reliefOver(sign.bmp.paint, 0.18);
       // Yellow band under the last word: laid on (yellow vanishes in multiply).
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = STRIPE_ALPHA * alpha;
       ctx.drawImage(sign.bmp.stripe, dx, dy, dw, dh);
-      reliefOver(sign.bmp.stripe, 0.4);
+      reliefOver(sign.bmp.stripe, 0.25);
       ctx.restore();
     };
 
@@ -293,9 +296,17 @@ export function Stage({onProgress}: Props) {
         const stagger = 0.4 / Math.max(1, heroNodes.length - 1);
         heroNodes.forEach((n, i) => {
           const k = clamp((hk - i * stagger) / 0.6);
+          // At rest no transform, filter or opacity at all: the type stays in
+          // the page's own layer, on whole pixels, sharp.
+          if (k <= 0.001) {
+            n.style.opacity = '';
+            n.style.filter = '';
+            n.style.transform = '';
+            return;
+          }
           n.style.opacity = String(1 - k);
-          n.style.filter = k > 0.001 ? `blur(${(k * 14).toFixed(2)}px)` : 'none';
-          n.style.transform = `translate3d(0, ${(-k * 26).toFixed(1)}px, 0)`;
+          n.style.filter = `blur(${(k * 14).toFixed(2)}px)`;
+          n.style.transform = `translateY(${Math.round(-k * 26)}px)`;
         });
         if (heroRef.current) heroRef.current.style.visibility = hk >= 1 ? 'hidden' : 'visible';
         if (vignetteRef.current) vignetteRef.current.style.opacity = hk.toFixed(3);
@@ -310,7 +321,7 @@ export function Stage({onProgress}: Props) {
         outroRef.current.querySelectorAll<HTMLElement>('[data-line]').forEach((n, i) => {
           const t = clamp((ok - i * 0.18) / 0.7);
           const e = 1 - Math.pow(1 - t, 3);
-          n.style.transform = `translate3d(0, ${(1 - e) * 110}%, 0)`;
+          n.style.transform = e >= 1 ? 'none' : `translate3d(0, ${(1 - e) * 110}%, 0)`;
         });
         dirty = true;
       }

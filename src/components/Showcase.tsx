@@ -13,8 +13,8 @@ const rowId = (label: string) => {
 
 const d = (ms: number) => ({'--d': `${ms}ms`}) as CSSProperties;
 
-/** Section head on ivory: a graduated rule, a numbered label, then the title. */
-function Head({n, eyebrow, title, aside}: {n: string; eyebrow: string; title: [string, string]; aside?: ReactNode}) {
+/** Section head on ivory: a graduated rule, a label, then the title. */
+function Head({eyebrow, title, aside}: {eyebrow: string; title: [string, string]; aside?: ReactNode}) {
   return (
     <div>
       <div data-reveal className="ruler text-marble" aria-hidden />
@@ -22,7 +22,7 @@ function Head({n, eyebrow, title, aside}: {n: string; eyebrow: string; title: [s
         <div className="md:col-span-8">
           <p data-reveal className="label flex items-center gap-2 text-ink/60">
             <span className="inline-block h-2 w-5 rounded-full bg-level" aria-hidden />
-            {n} · {eyebrow}
+            {eyebrow}
           </p>
           <h2 data-reveal style={d(80)} className="display mt-4 text-[clamp(24px,3.2vw,60px)] text-marble">
             {title[0]}
@@ -57,10 +57,8 @@ export function Showcase() {
       <div className="mx-auto max-w-[1680px]">
         {/* ---- Realizacja ------------------------------------------------ */}
         <Head
-          n="01"
           eyebrow={project.eyebrow}
           title={project.title as [string, string]}
-          aside={<p className="max-w-[36ch] text-[15px] leading-[1.6] text-ink/70 md:text-[16px]">Przeciągnij suwak: ta sama łazienka przed skuciem i po odbiorze.</p>}
         />
 
         <div data-reveal className="mt-[clamp(28px,5vh,56px)]">
@@ -117,7 +115,7 @@ export function Showcase() {
             href={contact.instagram}
             target="_blank"
             rel="noopener noreferrer"
-            className="glint label inline-flex h-12 shrink-0 items-center justify-center rounded-full bg-ink px-7 text-bone transition-colors hover:bg-graphite"
+            className="label inline-flex h-12 shrink-0 items-center justify-center rounded-full bg-ink px-7 text-bone transition-colors hover:bg-graphite"
           >
             <span className="relative z-10">{project.instagram.cta} ↗</span>
           </a>
@@ -125,7 +123,7 @@ export function Showcase() {
 
         {/* ---- Pozostałe usługi ------------------------------------------- */}
         <div id="uslugi" className="mt-[clamp(80px,14vh,160px)]">
-          <Head n="02" eyebrow={services.eyebrow} title={['Nie tylko', 'łazienki']} />
+          <Head eyebrow={services.eyebrow} title={['Nie tylko', 'łazienki']} />
           <div className="mt-[clamp(28px,5vh,56px)] grid gap-5 md:grid-cols-12">
             {services.items.map((s, i) => (
               <article
@@ -160,7 +158,7 @@ export function Showcase() {
 
         {/* ---- Jak pracujemy ---------------------------------------------- */}
         <div id="proces" className="mt-[clamp(80px,14vh,160px)]">
-          <Head n="03" eyebrow={howWeWork.eyebrow} title={howWeWork.title as [string, string]} />
+          <Head eyebrow={howWeWork.eyebrow} title={howWeWork.title as [string, string]} />
           <div className="mt-[clamp(36px,6vh,72px)] grid gap-10 md:grid-cols-12">
             <div className="md:col-span-7 md:col-start-5">
               <Process />
@@ -170,7 +168,7 @@ export function Showcase() {
 
         {/* ---- Cennik ----------------------------------------------------- */}
         <div id="cennik" className="mt-[clamp(80px,14vh,160px)] scroll-mt-20">
-          <Head n="04" eyebrow={pricing.eyebrow} title={pricing.title as [string, string]} />
+          <Head eyebrow={pricing.eyebrow} title={pricing.title as [string, string]} />
           <div data-reveal className="fab-gutter mt-[clamp(28px,5vh,56px)] overflow-hidden rounded-[24px] bg-bone-2">
             <table className="w-full text-left">
               <caption className="sr-only">Cennik robocizny</caption>
@@ -211,7 +209,7 @@ export function Showcase() {
 
         {/* ---- Opinie ----------------------------------------------------- */}
         <div className="mt-[clamp(80px,14vh,160px)]">
-          <Head n="05" eyebrow={reviews.eyebrow} title={['Co mówią', 'klienci']} />
+          <Head eyebrow={reviews.eyebrow} title={['Co mówią', 'klienci']} />
           <ul className="mt-[clamp(28px,5vh,56px)] grid gap-5 md:grid-cols-3">
             {reviews.items.map((r, i) => (
               <li key={r.name} data-reveal style={d(i * 110)} className="flex flex-col rounded-[24px] bg-bone-2 p-7">
@@ -239,7 +237,7 @@ export function Showcase() {
           <button
             type="button"
             onClick={() => quoteStore.open('Łazienka')}
-            className="glint label h-13 shrink-0 rounded-full bg-level px-8 py-4 text-ink"
+            className="label h-13 shrink-0 rounded-full bg-level px-8 py-4 text-ink"
           >
             <span className="relative z-10">{cta.button}</span>
           </button>

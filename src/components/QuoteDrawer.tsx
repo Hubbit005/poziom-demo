@@ -287,7 +287,7 @@ export function QuoteDrawer() {
             </div>
 
             <div className="border-t border-bone/10 px-6 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:px-7">
-              <button type="submit" className="glint label h-13 w-full rounded-full bg-level py-4 text-ink">
+              <button type="submit" className="label h-13 w-full rounded-full bg-level py-4 text-ink">
                 <span className="relative z-10">Wyślij prośbę o wycenę</span>
               </button>
               <p className="mt-3 text-center text-[11px] text-bone/65">{quote.demo}</p>

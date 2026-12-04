@@ -9,7 +9,7 @@ function TourButton() {
   const status = useAutoplay();
   const loading = status === 'loading';
   return (
-    <button type="button" data-autoplay-ui onClick={() => startTour()} aria-busy={loading} className="btn-s btn-ghost pointer-events-auto">
+    <button type="button" data-autoplay-ui onClick={() => startTour()} aria-busy={loading} className="btn-s btn-glass btn-ghost btn-fx pointer-events-auto">
       {loading ? tour.loading : hero.tour}
     </button>
   );
@@ -56,7 +56,7 @@ export function HeroCopy({ref}: {ref?: Ref<HTMLDivElement>}) {
 
       <div
         data-out
-        className="absolute inset-x-0 bottom-[3.5vh] grid grid-cols-1 justify-items-center gap-y-3 max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom)+3.5vh)] md:grid-cols-2 md:gap-x-2"
+        className="absolute inset-x-0 bottom-[round(3.5vh,1px)] grid grid-cols-1 justify-items-center gap-y-3 max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom)+round(3.5vh,1px))] md:grid-cols-2 md:gap-x-2"
       >
         <div className="md:justify-self-end">
           <TourButton />
