@@ -14,6 +14,13 @@ export type Remap = {
   at: (u: number) => number;
   /** Playback speed at `u`, relative to the film's average (1 = even). */
   speed: (u: number) => number;
+  /**
+   * Scroll progress for film time `t`: the inverse of `at`. On a hold the
+   * film time is the same over a whole stretch of `u`; there it returns the
+   * start of the next moving stretch, so a caller driving the film by time
+   * skips the holds. Past the last moving stretch it returns that stretch's end.
+   */
+  inverse: (t: number) => number;
 };
 
 export function createRemap(beats: readonly Beat[], duration: number): Remap {
@@ -67,5 +74,25 @@ export function createRemap(beats: readonly Beat[], duration: number): Remap {
     return (at(u + e) - at(u - e)) / (2 * e) / avg;
   };
 
-  return {at, speed};
+  const inverse = (t: number) => {
+    let last = -1;
+    for (let i = 0; i < n - 1; i++) {
+      if (ys[i + 1] <= ys[i]) continue;
+      last = i;
+      if (t >= ys[i + 1]) continue;
+      if (t <= ys[i]) return xs[i];
+      // Monotone on this stretch: bisect.
+      let lo = xs[i];
+      let hi = xs[i + 1];
+      for (let k = 0; k < 40; k++) {
+        const mid = (lo + hi) / 2;
+        if (at(mid) < t) lo = mid;
+        else hi = mid;
+      }
+      return (lo + hi) / 2;
+    }
+    return last >= 0 ? xs[last + 1] : xs[0];
+  };
+
+  return {at, speed, inverse};
 }

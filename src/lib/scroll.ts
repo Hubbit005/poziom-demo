@@ -9,6 +9,7 @@ import Lenis from 'lenis';
 type Tick = (time: number) => void;
 
 const subscribers = new Set<Tick>();
+const drivers = new Set<Tick>();
 let lenis: Lenis | null = null;
 
 export function startScroll(reducedMotion: boolean): () => void {
@@ -19,6 +20,8 @@ export function startScroll(reducedMotion: boolean): () => void {
   let raf = 0;
   const loop = (time: number) => {
     lenis?.raf(time);
+    // Drivers (the tour) set the scroll position before anything reads it.
+    drivers.forEach((fn) => fn(time));
     subscribers.forEach((fn) => fn(time));
     raf = requestAnimationFrame(loop);
   };
@@ -35,6 +38,14 @@ export function onFrame(fn: Tick): () => void {
   subscribers.add(fn);
   return () => {
     subscribers.delete(fn);
+  };
+}
+
+/** Like `onFrame`, but runs before every `onFrame` subscriber in the same frame. */
+export function onBeforeFrame(fn: Tick): () => void {
+  drivers.add(fn);
+  return () => {
+    drivers.delete(fn);
   };
 }
 
@@ -55,7 +66,6 @@ export function onTakeover(fn: () => void): () => void {
 export function scrollToHash(hash: string, {onComplete}: {onComplete?: () => void} = {}) {
   const target = hash === '#top' ? 0 : document.querySelector<HTMLElement>(hash);
   if (target === null) return;
-  stopAutoScroll();
   takeoverListeners.forEach((fn) => fn());
   if (lenis) {
     lenis.scrollTo(target, {duration: 1.6, onComplete: () => onComplete?.()});
@@ -73,44 +83,16 @@ export function scrollToY(y: number, immediate = true) {
   else window.scrollTo({top: y, behavior: immediate ? 'instant' : 'smooth'});
 }
 
-// ---- auto scroll ----------------------------------------------------------
-
-let settleAuto: ((completed: boolean) => void) | null = null;
-
-const settle = (completed: boolean) => {
-  const fn = settleAuto;
-  settleAuto = null;
-  fn?.(completed);
-};
-
 /**
- * Glides to `y` on the page's one Lenis instance over `duration` seconds.
- * Resolves `true` when it arrives, `false` if it was stopped on the way
- * (`stopAutoScroll`, or another auto scroll taking over). Without Lenis
- * (reduced motion) it jumps and resolves at once.
+ * Puts the page at `y` on the spot, through Lenis so its own position stays
+ * in step (a wheel that follows carries on from here). Returns the position
+ * the page actually ended up at.
  */
-export function autoScrollTo(
-  y: number,
-  {duration, easing}: {duration: number; easing?: (t: number) => number},
-): Promise<boolean> {
-  settle(false);
-  return new Promise((resolve) => {
-    settleAuto = resolve;
-    if (!lenis) {
-      window.scrollTo({top: y, behavior: 'instant'});
-      settle(true);
-      return;
-    }
-    lenis.scrollTo(y, {duration, easing, force: true, onComplete: () => settle(true)});
-  });
+export function setScrollNow(y: number): number {
+  if (lenis) lenis.scrollTo(y, {immediate: true, force: true});
+  else window.scrollTo({top: y, behavior: 'instant'});
+  return window.scrollY;
 }
 
-/**
- * Stops a running auto scroll where it is. Lenis is synced to the current
- * position, so a wheel or key that follows carries on from here — no jump.
- */
-export function stopAutoScroll() {
-  if (!settleAuto) return;
-  lenis?.reset();
-  settle(false);
-}
+/** True when the page scrolls through Lenis (off under reduced motion). */
+export const hasSmoothScroll = () => !!lenis;

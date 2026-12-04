@@ -46,6 +46,29 @@ function loadOne(src: string): Promise<HTMLImageElement> {
   });
 }
 
+// ---- readiness -------------------------------------------------------------
+// Counts frames that have settled (decoded, or failed and left to a
+// neighbour), so the tour can wait until the whole film is in memory.
+
+let settled = 0;
+const settledListeners = new Set<() => void>();
+
+/** True once every frame of the current set has loaded (or failed). */
+export const framesSettled = () => settled >= FRAME_COUNT;
+
+/** Calls `fn` once every frame has settled. Returns an unsubscribe function. */
+export function onFramesSettled(fn: () => void): () => void {
+  settledListeners.add(fn);
+  return () => {
+    settledListeners.delete(fn);
+  };
+}
+
+const settle = () => {
+  settled++;
+  if (settled === FRAME_COUNT) settledListeners.forEach((fn) => fn());
+};
+
 /** Streams the sequence coarse-to-fine, six requests at a time. Returns a cancel function. */
 export function loadFrames(
   set: FrameSet,
@@ -54,6 +77,7 @@ export function loadFrames(
 ) {
   const queue = loadOrder(FRAME_COUNT, priority);
   let cancelled = false;
+  settled = 0;
 
   const worker = async () => {
     while (!cancelled && queue.length) {
@@ -64,6 +88,7 @@ export function loadFrames(
       } catch {
         // A missing frame just means its neighbour gets painted instead.
       }
+      if (!cancelled) settle();
     }
   };
 
@@ -73,6 +98,7 @@ export function loadFrames(
     .then((img) => !cancelled && onFrame(first, img))
     .catch(() => {})
     .finally(() => {
+      if (!cancelled) settle();
       for (let k = 0; k < 6; k++) void worker();
     });
 

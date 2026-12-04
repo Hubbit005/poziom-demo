@@ -1,73 +1,72 @@
 import {type Ref} from 'react';
-import {hero, media} from '../content';
-import {quoteStore} from '../lib/quote';
-import {start as startTour} from '../lib/autoplay';
+import {brand, contact, hero, tour} from '../content';
+import {start as startTour, useAutoplay} from '../lib/autoplay';
+import {QuoteCta} from './QuoteCta';
+import {PhoneIcon} from './PhoneIcon';
 
-/** Outline twin of the yellow quote button: starts the self-scrolling tour. */
-function TourButton({className = ''}: {className?: string}) {
+/** Outline twin of the quote button: starts the time-lapse tour. */
+function TourButton() {
+  const status = useAutoplay();
+  const loading = status === 'loading';
   return (
     <button
       type="button"
+      data-autoplay-ui
       onClick={() => startTour()}
-      className={`label pointer-events-auto h-10 rounded-full border border-bone/45 px-5 text-bone transition-colors hover:border-bone hover:bg-bone/10 ${className}`}
+      aria-busy={loading}
+      className="label pointer-events-auto inline-flex h-11 items-center gap-2 rounded-full border border-bone/60 bg-ink/25 px-5 backdrop-blur-sm text-[11px] text-bone transition-colors hover:border-bone hover:bg-bone/10 md:h-[52px] md:px-7 md:text-[12px]"
     >
-      <span aria-hidden>▶</span> Zobacz remont
+      <span aria-hidden>▶</span> {loading ? tour.loading : hero.tour}
     </button>
   );
 }
 
 /**
- * The hero frame's type: a three-line Archivo headline top left, one
- * readable line bottom left, a quote teaser with the finished bathroom
- * bottom right, next to the "Zobacz remont" tour button (on phones the tour
- * button sits under the line). A soft shadow sits under the type so it reads over the
- * bright concrete of the first frame.
+ * The hero frame's type over a clean wall (no dimming): a three-line Archivo
+ * headline top left; bottom left the line, the tour and quote buttons and the
+ * phone. The right side stays clear for the "POZIOM" stencilled on the wall
+ * (drawn on the canvas by the Stage). On phones: the line and the tour button;
+ * quote and phone live in the bottom bar.
  * Every `[data-out]` node is blurred away by the Stage as the camera moves.
  */
 export function HeroCopy({ref}: {ref?: Ref<HTMLDivElement>}) {
   return (
-    <div ref={ref} className="pointer-events-none absolute inset-0 z-10">
-      <div
-        data-out
-        aria-hidden
-        className="absolute inset-0 bg-[linear-gradient(90deg,rgb(14_14_14/0.78),rgb(14_14_14/0.35)_55%,transparent_80%),linear-gradient(0deg,rgb(14_14_14/0.7),transparent_40%)] max-md:bg-[linear-gradient(180deg,rgb(14_14_14/0.75),rgb(14_14_14/0.25)_50%,rgb(14_14_14/0.85))]"
-      />
+    <div ref={ref} className="hero-copy pointer-events-none absolute inset-0 z-10">
+      <p className="sr-only">{brand.name}</p>
 
-      {/* Headline under the logo */}
+      {/* Headline */}
       <div className="absolute inset-x-0 top-0 mx-auto max-w-[1680px] px-5 pt-[clamp(112px,20vh,210px)] md:px-10">
-        <h1 className="display text-bone max-md:text-[clamp(34px,9.4vw,56px)] md:text-[clamp(52px,5.4vw,104px)]">
-          {hero.headline.map((line, li) => (
-            <span key={li} data-out className="block">
-              {line.accent ? <em>{line.t}</em> : line.t}
-            </span>
-          ))}
-        </h1>
+        <div className="relative w-fit">
+          <h1 className="hero-type display text-bone max-md:text-[clamp(34px,9.4vw,56px)] md:text-[clamp(52px,5.4vw,104px)]">
+            {hero.headline.map((line, li) => (
+              <span key={li} data-out className="block">
+                {line.accent ? <em className="hero-accent">{line.t}</em> : line.t}
+              </span>
+            ))}
+          </h1>
+          {/* Soft shade under the type only (after it, so it fades last); the wall stays clean around it */}
+          <div data-out aria-hidden className="hero-shade absolute -inset-x-[18%] -inset-y-[45%] -z-10" />
+        </div>
       </div>
 
-      <div className="relative mx-auto flex h-full max-w-[1680px] items-end justify-between gap-10 px-5 pb-8 max-md:pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-10 md:pb-12">
-        <div data-out>
-          <p className="max-w-[38ch] text-[14px] leading-[1.55] text-bone/85 md:text-[16px]">{hero.line}</p>
-          <TourButton className="mt-5 md:hidden" />
-        </div>
-        {/* Quote teaser: the finished bathroom */}
-        <div data-out className="pointer-events-auto flex shrink-0 items-center gap-4 max-md:hidden">
-          <div className="text-right">
-            <p className="label text-bone/60">Łazienka loft · Gorzów</p>
-            <p className="mt-1.5 text-[15px] font-medium text-bone">{hero.teaser}</p>
-            <div className="mt-3 flex justify-end gap-2.5">
-              <TourButton />
-              <button
-                type="button"
-                onClick={() => quoteStore.open()}
-                className="glint label h-10 rounded-full bg-level px-5 text-ink transition-colors hover:bg-bone"
-              >
-                <span className="relative z-10">Zamów wycenę →</span>
-              </button>
-            </div>
+      <div className="relative mx-auto flex h-full max-w-[1680px] flex-col items-start justify-end px-5 pb-8 max-md:pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-10 md:pb-12">
+        <div className="relative flex flex-col items-start">
+          <p data-out className="hero-type max-w-[38ch] text-[14px] leading-[1.55] text-bone/90 md:text-[16px]">
+            {hero.line}
+          </p>
+          <div data-out className="mt-5 flex items-center gap-3 md:mt-6">
+            <TourButton />
+            <QuoteCta variant="hero" className="max-md:hidden" />
           </div>
-          <div className="size-[120px] overflow-hidden rounded-[22px] bg-ink-3 shadow-[0_24px_60px_-18px_rgb(245_196_0/0.3)] ring-1 ring-bone/10">
-            <img src={media('lazienka-loft-mini.webp')} alt="" width={120} height={120} loading="lazy" className="h-full w-full object-cover" />
-          </div>
+          <a
+            data-out
+            href={contact.phoneHref}
+            className="hero-type label pointer-events-auto mt-4 flex items-center gap-2 text-[11px] text-bone/85 transition-colors hover:text-white max-md:hidden"
+          >
+            <PhoneIcon size={14} />
+            {contact.phone}
+          </a>
+          <div data-out aria-hidden className="hero-shade absolute -inset-x-[16%] -inset-y-[30%] -z-10" />
         </div>
       </div>
     </div>

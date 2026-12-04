@@ -36,7 +36,17 @@ export const hero = {
     {t: 'poziom.', accent: true},
   ],
   line: 'Łazienki pod klucz, wnętrza i budowa domów w Gorzowie i okolicach. Od skucia starych płytek po ostatni silikon.',
-  teaser: 'Bezpłatna wycena w 24 h',
+  tour: 'Przeprowadź remont',
+  quote: 'Zamów wycenę',
+};
+
+/** The time-lapse tour ("Przeprowadź remont"). */
+export const tour = {
+  // PRZYKŁAD: liczba dni remontu na liczniku, do potwierdzenia z klientem.
+  days: 14,
+  day: 'Dzień',
+  loading: 'Ładuję…',
+  fast: '2×',
 };
 
 export type Stage = {

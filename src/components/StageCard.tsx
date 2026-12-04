@@ -42,7 +42,8 @@ export function StageCard({stage, side, ref}: Props) {
         className="glass text-bone will-change-[transform,opacity]"
       >
         <div data-body className="p-6 max-md:p-5">
-          <p className="label text-bone/90">
+          <p className="label flex items-center gap-2 text-bone/90">
+            <span className="inline-block h-[3px] w-4 rounded-full bg-marble-2 ring-1 ring-bone/30" aria-hidden />
             Etap {stage.index} / 0{stages.length}
           </p>
           <h3 className="display mt-3 text-[clamp(24px,1.8vw,30px)] max-md:text-[clamp(22px,6.4vw,28px)]">
