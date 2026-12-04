@@ -6,7 +6,7 @@ type Variant = 'hero' | 'float' | 'bar';
 
 const SIZE: Record<Variant, string> = {
   hero: 'btn-s',
-  float: 'btn-s h-9! px-4! text-[11px]!',
+  float: 'btn-s h-9! px-4!',
   bar: 'label h-12 w-full px-4 text-[11px]',
 };
 
@@ -20,7 +20,7 @@ export function QuoteCta({variant, className = ''}: {variant: Variant; className
     <button
       type="button"
       onClick={() => quoteStore.open()}
-      className={`quote-cta pointer-events-auto inline-flex items-center justify-center rounded-full bg-level text-ink ${SIZE[variant]} ${className}`}
+      className={`quote-cta btn-fx pointer-events-auto inline-flex items-center justify-center rounded-full text-ink ${SIZE[variant]} ${className}`}
     >
       {hero.quote}
     </button>
@@ -34,7 +34,7 @@ export function QuoteCta({variant, className = ''}: {variant: Variant; className
  */
 export function FloatingQuote() {
   return (
-    <div className="corner-actions fixed right-[3vw] bottom-[calc(3.5vh+33px)] z-[45] flex items-center gap-3 max-md:hidden">
+    <div className="corner-actions fixed right-[round(3vw,1px)] bottom-[calc(round(3.5vh,1px)+33px)] z-[45] flex items-center gap-3 max-md:hidden">
       <div className="quote-float">
         <QuoteCta variant="float" />
       </div>
@@ -42,7 +42,7 @@ export function FloatingQuote() {
         href={contact.phoneHref}
         aria-label={`Zadzwoń: ${contact.phone}`}
         title={contact.phone}
-        className="call-dot grid size-9 place-items-center rounded-full border border-white/30 bg-ink/50 text-[#f7f5f1] backdrop-blur-md transition-colors duration-200 hover:border-white/60 hover:bg-ink/75"
+        className="call-dot btn-glass btn-fx grid size-9 place-items-center rounded-full text-[#f7f5f1]"
       >
         <PhoneIcon size={16} />
       </a>

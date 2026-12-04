@@ -13,7 +13,7 @@ export function ChapterRail({ref}: {ref?: Ref<HTMLDivElement>}) {
       ref={ref}
       aria-hidden
       style={{opacity: 0}}
-      className="pointer-events-none absolute top-1/2 right-6 z-20 -translate-y-1/2 transition-opacity duration-700 max-md:hidden"
+      className="pointer-events-none absolute inset-y-0 right-6 z-20 my-auto h-fit transition-opacity duration-700 max-md:hidden"
     >
       <div className="relative flex h-[38vh] flex-col justify-between pr-4">
         <span className="absolute top-0 right-0 h-full w-px bg-bone/15" />

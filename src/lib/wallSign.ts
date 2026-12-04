@@ -1,8 +1,9 @@
 /**
  * The hero headline painted on the raw plaster of the hero frame: three lines
- * of Syncopate, built once per layout as two bitmaps. `paint` is dark graphite,
- * soft at the edges and worn through in irregular patches (harder near the
- * letter edges) so the wall shows through; the Stage multiplies it onto the
+ * of Syncopate, built once per layout as two bitmaps. `paint` is dark graphite
+ * on the letters' own crisp shapes, thinner in irregular patches so the wall
+ * shows through. Wear only lowers the paint's opacity, never cuts into a
+ * letter: baselines and edges stay geometrically straight; the Stage multiplies it onto the
  * frame and lays the frame's own relief back over it in `overlay`. `stripe` is
  * the level-yellow band of paint under the last word, drawn normally (yellow
  * would vanish in `multiply`) with the same soft edge and a lighter wear.
@@ -14,9 +15,9 @@ export const SIGN_WEIGHT = 700;
 export const SIGN_LH = 1.2;
 const PAINT: [number, number, number] = [0x26, 0x23, 0x1f];
 const LEVEL: [number, number, number] = [0xf5, 0xc4, 0x00];
-/** Share of the painted area worn away (letters, stripe). */
-const WEAR = 0.08;
-const STRIPE_WEAR = 0.05;
+/** Share of the painted area worn thin (letters, stripe). */
+const WEAR = 0.18;
+const STRIPE_WEAR = 0.1;
 /** Underline: gap under the baseline and thickness, in em. */
 const UL_GAP = 0.1;
 const UL_H = 0.2;
@@ -149,17 +150,20 @@ function smallMarks(a0: Float32Array, cw: number, ch: number, maxArea: number): 
   return keep;
 }
 
-/** Worn paint from a crisp alpha plane: soft edge, blotchy wear, uneven density. */
+/**
+ * Worn paint from a crisp alpha plane: the shape is the canvas's own
+ * anti-aliased text, untouched; blotchy wear and uneven density only scale
+ * its opacity (to no less than 1 − WORN_MAX).
+ */
+const WORN_MAX = 0.55;
 function wear(a0: Float32Array, cw: number, ch: number, fontPx: number, dpr: number, share: number, seed: number): Float32Array {
-  // Soft edge (≈ 0.8 px) and a wide blur to tell edge from stroke centre.
-  const soft = boxBlur(a0, cw, ch, Math.max(1, Math.round(0.8 * dpr)));
-  const wideR = Math.max(2, Math.round(fontPx * 0.035 * dpr));
-  const wide = boxBlur(boxBlur(a0, cw, ch, wideR), cw, ch, wideR);
+  const soft = a0;
   // Small marks keep their paint, anti-aliased rim included.
   const size = fontPx * dpr;
   const marks = boxBlur(smallMarks(a0, cw, ch, 0.05 * size * size), cw, ch, Math.max(1, Math.round(1.5 * dpr)));
 
-  // Blotchy noise plus grit, pushed up a little near the edges. The noise is
+  // Blotchy noise plus grit, the same across the stroke (no edge term: wear
+  // on the edges made them ragged). The noise is
   // scaled to the type, blotches under an em, so the wear looks the same at
   // any size and never takes a whole letter.
   // The cut-off is the (1 − share) quantile over the painted pixels, so the
@@ -179,8 +183,7 @@ function wear(a0: Float32Array, cw: number, ch: number, fontPx: number, dpr: num
       const gx = Math.floor(x * scale * 3.1 + 37) % NOISE;
       seed = (seed * 1103515245 + 12345) >>> 0;
       const grit = tile[gy * NOISE + gx] * 0.7 + (seed / 4294967296) * 0.3;
-      const edge = Math.min(1, Math.max(0, 1 - wide[i]));
-      score[i] = marks[i] > 0.001 ? 0 : tile[ny * NOISE + nx] * 0.65 + grit * 0.35 + edge * 0.12;
+      score[i] = marks[i] > 0.001 ? 0 : tile[ny * NOISE + nx] * 0.65 + grit * 0.35;
       // Paint lies a little uneven even where it holds.
       density[i] = 0.9 + 0.1 * (1 - tile[((ny + 128) % NOISE) * NOISE + ((nx + 64) % NOISE)]);
       if (a0[i] > 0.5) inked.push(score[i]);
@@ -194,7 +197,7 @@ function wear(a0: Float32Array, cw: number, ch: number, fontPx: number, dpr: num
     const a = soft[i];
     if (a <= 0.01) continue;
     const t = Math.min(1, Math.max(0, (score[i] - (cut - 0.035)) / 0.07));
-    out[i] = a * (1 - t * t * (3 - 2 * t)) * density[i];
+    out[i] = a * (1 - WORN_MAX * t * t * (3 - 2 * t)) * density[i];
   }
   return out;
 }
@@ -238,7 +241,8 @@ export function renderSign(lines: readonly string[], fontPx: number, dpr: number
   const ctx = scratch.getContext('2d', {willReadFrequently: true})!;
   const size = fontPx * dpr;
   const x0 = pad * dpr;
-  const baseAt = (i: number) => (pad + (i * SIGN_LH + (SIGN_LH + m.cap) / 2) * fontPx) * dpr;
+  // Baselines on whole device pixels: straight, crisp rows of type.
+  const baseAt = (i: number) => Math.round((pad + (i * SIGN_LH + (SIGN_LH + m.cap) / 2) * fontPx) * dpr);
   const alpha = () => {
     const px = ctx.getImageData(0, 0, cw, ch).data;
     const a = new Float32Array(cw * ch);
@@ -256,9 +260,9 @@ export function renderSign(lines: readonly string[], fontPx: number, dpr: number
   // The underline spans the last line's word, without its full stop.
   const word = text[text.length - 1].replace(/[.,;:!?]+$/, '');
   const ulW = ctx.measureText(word).width;
-  const ulY = baseAt(text.length - 1) + UL_GAP * size;
+  const ulY = baseAt(text.length - 1) + Math.round(UL_GAP * size);
   ctx.beginPath();
-  ctx.roundRect(x0, ulY, ulW, UL_H * size, 0.04 * size);
+  ctx.roundRect(x0, ulY, Math.round(ulW), Math.round(UL_H * size), 0.04 * size);
   ctx.fill();
   const band = alpha();
 

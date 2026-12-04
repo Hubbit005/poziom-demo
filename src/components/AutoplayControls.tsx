@@ -28,14 +28,14 @@ export function AutoplayControls() {
       <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[55] h-[2px]">
         <div ref={bar} className="h-full origin-left bg-bone/80" style={{transform: 'scaleX(0)'}} />
       </div>
-      <div aria-hidden className="tour-badge label pointer-events-none fixed top-4 left-1/2 z-[55] -translate-x-1/2 rounded-full bg-ink/55 px-3 py-1.5 text-[11px] text-bone backdrop-blur-md">
+      <div aria-hidden className="tour-badge label pointer-events-none fixed inset-x-0 top-4 z-[55] mx-auto w-max rounded-full bg-ink/70 px-3 py-1.5 text-[11px] text-bone">
         {tour.fast} <span className="tracking-[-0.1em]">▸▸</span>
       </div>
       <div
         role="status"
         data-on={status === 'paused' || undefined}
         aria-label={status === 'paused' ? tour.paused : undefined}
-        className="tour-paused pointer-events-none fixed top-1/2 left-1/2 z-[55] grid size-16 -translate-1/2 place-items-center rounded-full bg-ink/40 text-[20px] text-bone/85 backdrop-blur-sm"
+        className="tour-paused pointer-events-none fixed inset-0 z-[55] m-auto grid size-16 place-items-center rounded-full bg-ink/55 text-[20px] text-bone/85"
       >
         <span aria-hidden>❚❚</span>
       </div>
