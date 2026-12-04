@@ -24,7 +24,7 @@ function Head({n, eyebrow, title, aside}: {n: string; eyebrow: string; title: [s
             <span className="inline-block h-2 w-5 rounded-full bg-level" aria-hidden />
             {n} · {eyebrow}
           </p>
-          <h2 data-reveal style={d(80)} className="display mt-4 text-[clamp(40px,6.4vw,120px)] text-marble">
+          <h2 data-reveal style={d(80)} className="display mt-4 text-[clamp(24px,3.2vw,60px)] text-marble">
             {title[0]}
             <br />
             <em>{title[1]}</em>
@@ -60,7 +60,7 @@ export function Showcase() {
           n="01"
           eyebrow={project.eyebrow}
           title={project.title as [string, string]}
-          aside={<p className="max-w-[36ch] text-[14px] leading-[1.6] text-ink/70">Przeciągnij suwak: ta sama łazienka przed skuciem i po odbiorze.</p>}
+          aside={<p className="max-w-[36ch] text-[15px] leading-[1.6] text-ink/70 md:text-[16px]">Przeciągnij suwak: ta sama łazienka przed skuciem i po odbiorze.</p>}
         />
 
         <div data-reveal className="mt-[clamp(28px,5vh,56px)]">
@@ -75,7 +75,7 @@ export function Showcase() {
           {project.facts.map(([k, v], i) => (
             <div key={k} data-reveal style={d(i * 90)} className={i === 0 ? 'md:col-span-6' : 'md:col-span-3'}>
               <dt className="label text-ink/55">{k}</dt>
-              <dd className="mt-1.5 text-[15px] leading-[1.5] font-medium">{v}</dd>
+              <dd className="mt-1.5 text-[15px] leading-[1.5] font-medium md:text-[16px]">{v}</dd>
             </div>
           ))}
         </dl>
@@ -109,8 +109,8 @@ export function Showcase() {
               </svg>
             </span>
             <div>
-              <p className="display text-[clamp(22px,2.2vw,32px)]">{project.instagram.title}</p>
-              <p className="mt-1.5 text-[13.5px] text-ink/65">{project.instagram.body}</p>
+              <p className="display text-[clamp(18px,1.7vw,26px)]">{project.instagram.title}</p>
+              <p className="mt-1.5 text-[15px] text-ink/65 md:text-[16px]">{project.instagram.body}</p>
             </div>
           </div>
           <a
@@ -137,12 +137,12 @@ export function Showcase() {
                 }`}
               >
                 <p className={`label ${i === 0 ? 'text-bone/55' : 'text-ink/55'}`}>0{i + 1}</p>
-                <h3 className={`display mt-3 ${i === 0 ? 'text-[clamp(34px,4vw,64px)]' : 'text-[clamp(28px,2.8vw,44px)]'}`}>
+                <h3 className={`display mt-3 ${i === 0 ? 'text-[clamp(22px,2.6vw,44px)]' : 'text-[clamp(20px,2vw,32px)]'}`}>
                   {s.title[0]}
                   <br />
                   <em className={i === 0 ? '!bg-none !text-level' : ''}>{s.title[1]}</em>
                 </h3>
-                <p className={`mt-4 max-w-[44ch] text-[14px] leading-[1.6] ${i === 0 ? 'text-bone/70' : 'text-ink/70'}`}>{s.body}</p>
+                <p className={`mt-4 max-w-[44ch] text-[15px] leading-[1.6] md:text-[16px] ${i === 0 ? 'text-bone/70' : 'text-ink/70'}`}>{s.body}</p>
                 {s.list.length > 0 && (
                   <ul className="mt-auto flex flex-wrap gap-2 pt-8">
                     {s.list.map((l) => (
@@ -191,7 +191,7 @@ export function Showcase() {
                     id={rowId(k)}
                     className="scroll-mt-[35svh] border-t border-ink/10 transition-colors hover:bg-bone"
                   >
-                    <th scope="row" className="px-5 py-4 text-[14.5px] font-medium md:px-8 md:py-5 md:text-[16px]">
+                    <th scope="row" className="px-5 py-4 text-[15px] font-medium md:px-8 md:py-5 md:text-[16px]">
                       {k}
                     </th>
                     <td className="px-5 py-4 text-right whitespace-nowrap md:px-8 md:py-5">
@@ -203,7 +203,7 @@ export function Showcase() {
               </tbody>
             </table>
           </div>
-          <p data-reveal className="mt-4 flex items-center gap-2 text-[13px] text-ink/65">
+          <p data-reveal className="mt-4 flex items-center gap-2 text-[15px] text-ink/65 md:text-[16px]">
             <span className="inline-block h-2 w-5 shrink-0 rounded-full bg-level" aria-hidden />
             {pricing.note}
           </p>
@@ -233,7 +233,7 @@ export function Showcase() {
           className="relative mt-[clamp(64px,10vh,120px)] flex flex-col gap-6 overflow-hidden rounded-[28px] bg-ink px-6 py-8 text-bone md:flex-row md:items-center md:justify-between md:px-10 md:py-9"
         >
           <div className="ruler pointer-events-none absolute inset-x-0 bottom-0 text-level" aria-hidden />
-          <p className="display text-[clamp(30px,3.4vw,52px)]">
+          <p className="display text-[clamp(22px,2.4vw,40px)]">
             {cta.title[0]} <em className="!bg-none !text-level">{cta.title[1]}</em>
           </p>
           <button

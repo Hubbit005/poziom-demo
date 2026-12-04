@@ -9,7 +9,7 @@ export function Outro({ref}: {ref?: Ref<HTMLDivElement>}) {
       style={{visibility: 'hidden'}}
       className="pointer-events-none absolute inset-0 z-20 grid place-items-center px-5 text-center"
     >
-      <p className="display text-[clamp(44px,9vw,170px)]">
+      <p className="display text-[clamp(24px,4.4vw,84px)]">
         <span className="block overflow-hidden pb-[0.08em]">
           <span data-line className="block text-bone [transform:translate3d(0,110%,0)]">
             {outro.line1}

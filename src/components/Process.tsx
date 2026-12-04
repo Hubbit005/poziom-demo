@@ -49,8 +49,8 @@ export function Process() {
           <span className="label absolute top-1 left-0 grid size-6 place-items-center rounded-full bg-bone text-[9px] text-ink/60 ring-1 ring-ink/15 transition-colors duration-500 group-data-[on]:bg-ink group-data-[on]:text-level group-data-[on]:ring-ink">
             {i + 1}
           </span>
-          <p className="display text-[clamp(24px,2.6vw,40px)] text-ink/55 transition-colors duration-500 group-data-[on]:text-ink">{title}</p>
-          <p className="mt-2 max-w-[48ch] text-[14px] leading-[1.6] text-ink/65">{body}</p>
+          <p className="display text-[clamp(18px,1.9vw,30px)] text-ink/55 transition-colors duration-500 group-data-[on]:text-ink">{title}</p>
+          <p className="mt-2 max-w-[48ch] text-[15px] leading-[1.6] text-ink/65 md:text-[16px]">{body}</p>
         </li>
       ))}
     </ol>

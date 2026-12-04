@@ -22,7 +22,7 @@ export function Footer() {
       <div className="mx-auto max-w-[1680px]">
         <div className="grid gap-10 md:grid-cols-12">
           <div data-reveal className="md:col-span-5">
-            <p className="display text-[clamp(34px,3.6vw,56px)]">
+            <p className="display text-[clamp(26px,2.6vw,42px)]">
               {footer.callback[0]} <em>{footer.callback[1]}</em>
             </p>
             {state === 'ok' ? (
@@ -46,7 +46,7 @@ export function Footer() {
                     className="min-w-0 flex-1 bg-transparent py-2 text-[14px] text-bone placeholder:text-bone/40 focus:outline-none"
                   />
                   <button type="submit" className="label shrink-0 text-bone/80 hover:text-level">
-                    Oddzwońcie →
+                    Oddzwońcie
                   </button>
                 </div>
                 {state === 'bad' && (
@@ -64,7 +64,7 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5">
                 {links.map(([l, href]) => (
                   <li key={l}>
-                    <a href={href} onClick={glide} className="text-[13.5px] text-bone/80 transition-colors hover:text-level">
+                    <a href={href} onClick={glide} className="text-[15px] text-bone/80 transition-colors hover:text-level md:text-[16px]">
                       {l}
                     </a>
                   </li>
@@ -75,7 +75,7 @@ export function Footer() {
 
           <div data-reveal style={{'--d': '270ms'} as CSSProperties} className="md:col-span-3">
             <p className="label text-bone/65">Kontakt</p>
-            <address className="mt-4 space-y-2.5 text-[13.5px] text-bone/80 not-italic">
+            <address className="mt-4 space-y-2.5 text-[15px] text-bone/80 not-italic md:text-[16px]">
               <p>
                 {contact.street}
                 <br />
