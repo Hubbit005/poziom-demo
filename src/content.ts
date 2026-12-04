@@ -30,33 +30,27 @@ export const nav: NavItem[] = [
 ];
 
 export const hero = {
-  headline: [
-    {t: 'Wykończenia,'},
-    {t: 'które trzymają'},
-    {t: 'poziom.', accent: true},
-  ],
-  line: 'Łazienki pod klucz, wnętrza i budowa domów w Gorzowie i okolicach. Od skucia starych płytek po ostatni silikon.',
+  /** The page's h1 (screen readers, search). On screen it is painted on the wall. */
+  headline: 'Wykończenia, które trzymają poziom.',
+  /** The same line as painted on the hero wall; the last line gets the yellow underline. */
+  sign: ['Wykończenia,', 'które trzymają', 'poziom.'],
   tour: 'Przeprowadź remont',
   quote: 'Zamów wycenę',
+  down: 'Przewiń w dół',
 };
 
 /** The time-lapse tour ("Przeprowadź remont"). */
 export const tour = {
-  // PRZYKŁAD: liczba dni remontu na liczniku, do potwierdzenia z klientem.
-  days: 14,
-  day: 'Dzień',
   loading: 'Ładuję…',
   fast: '2×',
+  paused: 'Wstrzymano',
 };
 
 export type Stage = {
   id: string;
   index: string;
-  eyebrow: string;
   name: [string, string];
-  subtitle: string;
-  specs: [label: string, value: string][];
-  /** The price-list row the stage window links to (its first spec, in full). */
+  /** The price-list row that gets the anchor `#cennik-<id>`. */
   priceRow: string;
 };
 
@@ -66,47 +60,22 @@ export const stages: Stage[] = [
   {
     id: 'instalacje',
     index: '01',
-    eyebrow: 'Etap 1',
     name: ['Skuwanie', 'i instalacje'],
-    subtitle: 'Hydraulika, elektryka, wyrównanie podłoża',
-    specs: [
-      ['Punkt wod-kan', 'od 850 zł'],
-      ['Posadzka', 'od 120 zł/m²'],
-      ['Czas', 'ok. 1 tydzień'],
-    ],
     priceRow: 'Punkt wodno-kanalizacyjny z materiałem',
   },
   {
     id: 'plytki',
     index: '02',
-    eyebrow: 'Etap 2',
     name: ['Płytki', 'wielkoformatowe'],
-    subtitle: 'Gres 120 × 60 cm, glazura, mozaika',
-    specs: [
-      ['Glazura', 'od 105 zł/m²'],
-      ['Gres 120 × 60', 'od 160 zł/m²'],
-      ['Mozaika', 'od 230 zł/m²'],
-    ],
     priceRow: 'Układanie glazury',
   },
   {
     id: 'montaz',
     index: '03',
-    eyebrow: 'Etap 3',
     name: ['Montaż', 'i odbiór'],
-    subtitle: 'Kabina, WC podwieszane, lustro LED',
-    specs: [
-      ['Kabina', 'od 500 zł'],
-      ['WC ze stelażem', 'od 350 zł'],
-      ['Cały remont', '3–6 tygodni'],
-    ],
     priceRow: 'Montaż kabiny prysznicowej',
   },
 ];
-
-export const stageWindow = {
-  link: 'Zobacz usługę',
-};
 
 export const outro = {
   line1: 'Od skucia',

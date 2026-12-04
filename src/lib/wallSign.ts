@@ -1,18 +1,25 @@
 /**
- * "POZIOM" stencilled on the raw plaster of the hero frame. Built once per
- * layout as a bitmap: dark graphite paint, soft edges, worn through in
- * irregular patches (harder near the letter edges) so the wall shows through.
- * The Stage multiplies it onto the frame and then lays the frame's own relief
- * back over the letters in `overlay`.
+ * The hero headline painted on the raw plaster of the hero frame: three lines
+ * of Syncopate, built once per layout as two bitmaps. `paint` is dark graphite,
+ * soft at the edges and worn through in irregular patches (harder near the
+ * letter edges) so the wall shows through; the Stage multiplies it onto the
+ * frame and lays the frame's own relief back over it in `overlay`. `stripe` is
+ * the level-yellow band of paint under the last word, drawn normally (yellow
+ * would vanish in `multiply`) with the same soft edge and a lighter wear.
  */
 
-export const SIGN_TEXT = 'POZIOM';
-export const SIGN_FONT = '"Archivo", ui-sans-serif, system-ui, sans-serif';
-export const SIGN_WEIGHT = 900;
+export const SIGN_FONT = '"Syncopate", ui-sans-serif, system-ui, sans-serif';
+export const SIGN_WEIGHT = 700;
+/** Line height, in em. */
+export const SIGN_LH = 1.2;
 const PAINT: [number, number, number] = [0x26, 0x23, 0x1f];
-const TRACKING = -0.02; // em
-/** Share of the painted area worn away. */
-const WEAR = 0.15;
+const LEVEL: [number, number, number] = [0xf5, 0xc4, 0x00];
+/** Share of the painted area worn away (letters, stripe). */
+const WEAR = 0.08;
+const STRIPE_WEAR = 0.05;
+/** Underline: gap under the baseline and thickness, in em. */
+const UL_GAP = 0.1;
+const UL_H = 0.2;
 
 const NOISE = 256;
 let noise: Float32Array | null = null;
@@ -81,111 +88,183 @@ function boxBlur(src: Float32Array, w: number, h: number, r: number): Float32Arr
   return out;
 }
 
+const font = (px: number) => `${SIGN_WEIGHT} ${px}px ${SIGN_FONT}`;
+const upper = (lines: readonly string[]) => lines.map((l) => l.toLocaleUpperCase('pl'));
+
 export type SignMetrics = {
-  /** Text width per pixel of font size. */
+  /** Widest line per pixel of font size. */
   width: number;
+  /** Height of all the line boxes per pixel of font size. */
+  height: number;
   /** Cap height per pixel of font size. */
   cap: number;
 };
 
-/** Advance of each letter at 100 px, with the tracking applied. */
-function advances(ctx: CanvasRenderingContext2D, size: number): number[] {
-  ctx.font = `${SIGN_WEIGHT} ${size}px ${SIGN_FONT}`;
-  return Array.from(SIGN_TEXT, (ch) => ctx.measureText(ch).width + TRACKING * size);
-}
-
-export function measureSign(): SignMetrics {
+export function measureSign(lines: readonly string[]): SignMetrics {
   const ctx = document.createElement('canvas').getContext('2d')!;
-  const adv = advances(ctx, 100);
-  const width = adv.reduce((a, b) => a + b, 0) - TRACKING * 100;
-  const cap = ctx.measureText('O').actualBoundingBoxAscent || 72;
-  return {width: width / 100, cap: cap / 100};
+  ctx.font = font(100);
+  const width = Math.max(...upper(lines).map((l) => ctx.measureText(l).width));
+  const cap = ctx.measureText('H').actualBoundingBoxAscent || 72;
+  return {width: width / 100, height: lines.length * SIGN_LH, cap: cap / 100};
 }
 
 export type SignBitmap = {
-  canvas: HTMLCanvasElement;
-  /** Padding around the letters, in CSS px, on every side. */
+  paint: HTMLCanvasElement;
+  stripe: HTMLCanvasElement;
+  /** Bitmap origin is `pad` CSS px up and left of the text box's top-left corner. */
   pad: number;
 };
 
 /**
- * Renders the worn paint for a font size in CSS px at device ratio `dpr`.
- * The bitmap covers the letters' cap box plus `pad` on every side.
+ * Pixels of the small separate marks (accents, the ogonek, comma, full stop),
+ * found as connected shapes under `maxArea` px. They keep their paint: wear on
+ * a mark that size erases it, and a Polish word without its accent is a typo.
  */
-export function renderSign(fontPx: number, dpr: number): SignBitmap {
-  const m = measureSign();
-  const pad = Math.ceil(fontPx * 0.04) + 3;
-  const cw = Math.ceil((m.width * fontPx + pad * 2) * dpr);
-  const ch = Math.ceil((m.cap * fontPx + pad * 2) * dpr);
-  const canvas = document.createElement('canvas');
-  canvas.width = cw;
-  canvas.height = ch;
-  const ctx = canvas.getContext('2d', {willReadFrequently: true})!;
+function smallMarks(a0: Float32Array, cw: number, ch: number, maxArea: number): Float32Array {
+  const label = new Int32Array(cw * ch);
+  const keep = new Float32Array(cw * ch);
+  const stack = new Int32Array(cw * ch);
+  const members: number[] = [];
+  let next = 0;
+  for (let s = 0; s < a0.length; s++) {
+    if (a0[s] <= 0.5 || label[s]) continue;
+    next++;
+    members.length = 0;
+    let top = 0;
+    stack[top++] = s;
+    label[s] = next;
+    while (top) {
+      const i = stack[--top];
+      members.push(i);
+      const x = i % cw;
+      const nb = [x > 0 ? i - 1 : -1, x < cw - 1 ? i + 1 : -1, i - cw, i + cw];
+      for (const j of nb) {
+        if (j < 0 || j >= a0.length || label[j] || a0[j] <= 0.5) continue;
+        label[j] = next;
+        stack[top++] = j;
+      }
+    }
+    if (members.length < maxArea) for (const i of members) keep[i] = 1;
+  }
+  return keep;
+}
 
-  // 1. Crisp letters, white on transparent: only the alpha is used.
-  const size = fontPx * dpr;
-  const adv = advances(ctx, size);
-  ctx.fillStyle = '#fff';
-  ctx.textBaseline = 'alphabetic';
-  let x = pad * dpr;
-  const base = (pad + m.cap * fontPx) * dpr;
-  Array.from(SIGN_TEXT).forEach((c, i) => {
-    ctx.fillText(c, x, base);
-    x += adv[i];
-  });
-  const img = ctx.getImageData(0, 0, cw, ch);
-  const px = img.data;
-  const a0 = new Float32Array(cw * ch);
-  for (let i = 0; i < a0.length; i++) a0[i] = px[i * 4 + 3] / 255;
-
-  // 2. Soft edge (≈ 0.8 px) and a wide blur to tell edge from stroke centre.
+/** Worn paint from a crisp alpha plane: soft edge, blotchy wear, uneven density. */
+function wear(a0: Float32Array, cw: number, ch: number, fontPx: number, dpr: number, share: number, seed: number): Float32Array {
+  // Soft edge (≈ 0.8 px) and a wide blur to tell edge from stroke centre.
   const soft = boxBlur(a0, cw, ch, Math.max(1, Math.round(0.8 * dpr)));
   const wideR = Math.max(2, Math.round(fontPx * 0.035 * dpr));
   const wide = boxBlur(boxBlur(a0, cw, ch, wideR), cw, ch, wideR);
+  // Small marks keep their paint, anti-aliased rim included.
+  const size = fontPx * dpr;
+  const marks = boxBlur(smallMarks(a0, cw, ch, 0.05 * size * size), cw, ch, Math.max(1, Math.round(1.5 * dpr)));
 
-  // 3. Wear: blotchy noise plus grit, pushed up near the edges. The cut-off
-  // is the (1 − WEAR) quantile over the painted pixels, so the worn share
-  // stays the same whatever the size.
+  // Blotchy noise plus grit, pushed up a little near the edges. The noise is
+  // scaled to the type, blotches under an em, so the wear looks the same at
+  // any size and never takes a whole letter.
+  // The cut-off is the (1 − share) quantile over the painted pixels, so the
+  // worn share stays the same whatever the size.
   const tile = noiseTile();
-  const scale = 1 / dpr; // noise pixel per CSS pixel
+  const scale = 64 / size; // noise pixel per bitmap pixel
   const score = new Float32Array(cw * ch);
   const density = new Float32Array(cw * ch);
   const inked: number[] = [];
-  let seed = 99;
   for (let y = 0; y < ch; y++) {
     const ny = Math.floor(y * scale) % NOISE;
     const gy = Math.floor(y * scale * 3.1 + 101) % NOISE;
-    for (let x2 = 0; x2 < cw; x2++) {
-      const i = y * cw + x2;
+    for (let x = 0; x < cw; x++) {
+      const i = y * cw + x;
       if (soft[i] <= 0.01) continue;
-      const nx = Math.floor(x2 * scale) % NOISE;
-      const gx = Math.floor(x2 * scale * 3.1 + 37) % NOISE;
+      const nx = Math.floor(x * scale) % NOISE;
+      const gx = Math.floor(x * scale * 3.1 + 37) % NOISE;
       seed = (seed * 1103515245 + 12345) >>> 0;
       const grit = tile[gy * NOISE + gx] * 0.7 + (seed / 4294967296) * 0.3;
       const edge = Math.min(1, Math.max(0, 1 - wide[i]));
-      score[i] = tile[ny * NOISE + nx] * 0.8 + grit * 0.25 + edge * 0.4;
+      score[i] = marks[i] > 0.001 ? 0 : tile[ny * NOISE + nx] * 0.65 + grit * 0.35 + edge * 0.12;
       // Paint lies a little uneven even where it holds.
-      density[i] = 0.82 + 0.18 * (1 - tile[((ny + 128) % NOISE) * NOISE + ((nx + 64) % NOISE)]);
+      density[i] = 0.9 + 0.1 * (1 - tile[((ny + 128) % NOISE) * NOISE + ((nx + 64) % NOISE)]);
       if (a0[i] > 0.5) inked.push(score[i]);
     }
   }
   inked.sort((p, q) => p - q);
-  const cut = inked.length ? inked[Math.floor(inked.length * (1 - WEAR))] : 1;
+  const cut = inked.length ? inked[Math.floor(inked.length * (1 - share))] : 1;
 
-  for (let i = 0; i < a0.length; i++) {
+  const out = new Float32Array(cw * ch);
+  for (let i = 0; i < out.length; i++) {
     const a = soft[i];
-    let out = 0;
-    if (a > 0.01) {
-      const t = Math.min(1, Math.max(0, (score[i] - (cut - 0.035)) / 0.07));
-      const worn = t * t * (3 - 2 * t);
-      out = a * (1 - worn) * density[i];
-    }
+    if (a <= 0.01) continue;
+    const t = Math.min(1, Math.max(0, (score[i] - (cut - 0.035)) / 0.07));
+    out[i] = a * (1 - t * t * (3 - 2 * t)) * density[i];
+  }
+  return out;
+}
+
+function toCanvas(alpha: Float32Array, cw: number, ch: number, rgb: [number, number, number]): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = cw;
+  canvas.height = ch;
+  const ctx = canvas.getContext('2d')!;
+  const img = ctx.createImageData(cw, ch);
+  const px = img.data;
+  for (let i = 0; i < alpha.length; i++) {
     const o = i * 4;
-    px[o] = PAINT[0];
-    px[o + 1] = PAINT[1];
-    px[o + 2] = PAINT[2];
-    px[o + 3] = Math.round(out * 255);
+    px[o] = rgb[0];
+    px[o + 1] = rgb[1];
+    px[o + 2] = rgb[2];
+    px[o + 3] = Math.round(alpha[i] * 255);
   }
   ctx.putImageData(img, 0, 0);
-  return {canvas, pad};
+  return canvas;
+}
+
+/**
+ * Renders the worn paint for `lines` at a font size in CSS px, device ratio
+ * `dpr`. The text box is the lines' boxes (SIGN_LH each), caps centred in
+ * each; the bitmaps cover it plus `pad` on every side and the underline.
+ */
+export function renderSign(lines: readonly string[], fontPx: number, dpr: number): SignBitmap {
+  const m = measureSign(lines);
+  const text = upper(lines);
+  const pad = Math.ceil(fontPx * 0.06) + 3;
+  const lastBase = (lines.length - 1) * SIGN_LH + (SIGN_LH + m.cap) / 2;
+  const bottom = Math.max(m.height, lastBase + UL_GAP + UL_H);
+  const cw = Math.ceil((m.width * fontPx + pad * 2) * dpr);
+  const ch = Math.ceil((bottom * fontPx + pad * 2) * dpr);
+
+  // Crisp shapes, white on transparent: only the alpha is used.
+  const scratch = document.createElement('canvas');
+  scratch.width = cw;
+  scratch.height = ch;
+  const ctx = scratch.getContext('2d', {willReadFrequently: true})!;
+  const size = fontPx * dpr;
+  const x0 = pad * dpr;
+  const baseAt = (i: number) => (pad + (i * SIGN_LH + (SIGN_LH + m.cap) / 2) * fontPx) * dpr;
+  const alpha = () => {
+    const px = ctx.getImageData(0, 0, cw, ch).data;
+    const a = new Float32Array(cw * ch);
+    for (let i = 0; i < a.length; i++) a[i] = px[i * 4 + 3] / 255;
+    ctx.clearRect(0, 0, cw, ch);
+    return a;
+  };
+
+  ctx.font = font(size);
+  ctx.fillStyle = '#fff';
+  ctx.textBaseline = 'alphabetic';
+  text.forEach((line, i) => ctx.fillText(line, x0, baseAt(i)));
+  const letters = alpha();
+
+  // The underline spans the last line's word, without its full stop.
+  const word = text[text.length - 1].replace(/[.,;:!?]+$/, '');
+  const ulW = ctx.measureText(word).width;
+  const ulY = baseAt(text.length - 1) + UL_GAP * size;
+  ctx.beginPath();
+  ctx.roundRect(x0, ulY, ulW, UL_H * size, 0.04 * size);
+  ctx.fill();
+  const band = alpha();
+
+  return {
+    paint: toCanvas(wear(letters, cw, ch, fontPx, dpr, WEAR, 99), cw, ch, PAINT),
+    stripe: toCanvas(wear(band, cw, ch, fontPx, dpr, STRIPE_WEAR, 41), cw, ch, LEVEL),
+    pad,
+  };
 }

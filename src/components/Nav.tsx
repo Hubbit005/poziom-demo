@@ -32,7 +32,7 @@ export function Nav() {
                 key={n.label}
                 type="button"
                 onClick={() => quoteStore.open()}
-                className="group relative text-[13px] tracking-[0.02em] text-white/80 transition-colors hover:text-white"
+                className="label group relative text-white/80 transition-colors hover:text-white"
               >
                 {n.label}
                 <span className="absolute -bottom-1 left-0 h-px w-full origin-right scale-x-0 bg-white transition-transform duration-500 ease-silk group-hover:origin-left group-hover:scale-x-100" />
@@ -42,7 +42,7 @@ export function Nav() {
                 key={n.label}
                 href={n.href}
                 onClick={glide}
-                className="group relative text-[13px] tracking-[0.02em] text-white/80 transition-colors hover:text-white"
+                className="label group relative text-white/80 transition-colors hover:text-white"
               >
                 {n.label}
                 <span className="absolute -bottom-1 left-0 h-px w-full origin-right scale-x-0 bg-white transition-transform duration-500 ease-silk group-hover:origin-left group-hover:scale-x-100" />
