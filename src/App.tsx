@@ -2,6 +2,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {scrollToY, startScroll} from './lib/scroll';
 import {useReducedMotion} from './hooks/useReducedMotion';
 import {Nav} from './components/Nav';
+import {Hero} from './components/Hero';
 import {Stage} from './components/Stage';
 import {Showcase} from './components/Showcase';
 import {Footer} from './components/Footer';
@@ -36,6 +37,7 @@ export default function App() {
       <Preloader progress={progress} />
       <Nav />
       <main>
+        <Hero />
         <Stage onProgress={onProgress} />
         <Showcase />
       </main>

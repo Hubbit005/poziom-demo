@@ -18,7 +18,7 @@ export function Footer() {
   };
 
   return (
-    <footer ref={ref} className="relative overflow-hidden bg-marble px-5 pt-[clamp(64px,10vh,120px)] pb-8 text-bone max-md:pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:px-10 md:pb-[120px]">
+    <footer ref={ref} id="kontakt" className="relative overflow-hidden bg-marble px-5 pt-[clamp(64px,10vh,120px)] pb-8 text-bone max-md:pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:px-10 md:pb-[120px]">
       <div className="mx-auto max-w-[1680px]">
         <div className="grid gap-10 md:grid-cols-12">
           <div data-reveal className="md:col-span-5">

@@ -144,67 +144,165 @@ body {
 
 /* ---- Hero ------------------------------------------------------------------ */
 
-/* Version A: a dark band over the left of the frame (the bottom on phones),
-   the right shows the clean film. One flat tint, a 48 px fade at its edge. */
-.hero-band {
-  --band: rgb(18 17 15 / 0.82);
+/* One card on the page's dark ground. Inside, three layers of the same size
+   and crop: the photo, the POZIOM word, the cut-out worker on top. */
+.hero-page {
+  background: #0f0f0e;
+  padding: 16px;
+}
+.hero-card {
+  --pos: center 35%;
+  position: relative;
+  height: calc(100svh - 32px);
+  border-radius: 28px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #1a1916;
+}
+.hero-layer {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 58%;
-  background: linear-gradient(to right, var(--band) calc(100% - 48px), transparent);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos);
+  pointer-events: none;
+  user-select: none;
 }
-@media (min-width: 768px) and (max-width: 1023.98px) {
-  .hero-band { width: 72%; }
-}
-@media (max-width: 767.98px) {
-  .hero-band {
-    inset: auto 0 0 0;
-    width: auto;
-    height: 55%;
-    background: linear-gradient(to top, var(--band) calc(100% - 32px), transparent);
-  }
-}
-.hero-h1 {
+/* Letter tops at ~9% of the card; capped so the baseline stays above 42%
+   (Oswald caps ≈ 0.81 em, sitting 0.14 em under the line box top). */
+.hero-word {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(9% - 0.14em);
+  display: flex;
+  justify-content: center;
   font-family: 'Oswald', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: min(26vw, calc((100svh - 32px) * 0.4));
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: rgb(243 239 232 / 0.92);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hero-word-mask {
+  display: inline-flex;
+  overflow: hidden;
+  /* the letters' -0.02em tracking leaves a gap after the last one */
+  margin-right: -0.02em;
+}
+.hero-letter {
+  display: inline-block;
+}
+.hero-shade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 45%;
+  background: linear-gradient(to bottom, transparent, rgb(10 10 10 / 0.75));
+  pointer-events: none;
+}
+.hero-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 34px;
+  padding: 0 28px;
+  background: #0f0f0e;
+  font-size: 12px;
+  color: rgb(242 240 236 / 0.75);
+}
+.hero-menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 20px;
+  padding: 10px 10px 10px 20px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.9);
+}
+.hero-link {
+  transition: color 0.2s ease;
+}
+.hero-link:hover,
+.hero-link:focus-visible {
+  color: var(--color-level-deep);
+}
+.hero-title {
+  font-family: var(--font-sans);
   font-weight: 500;
-  font-size: clamp(40px, 5vw, 72px);
-  line-height: 1.02;
-  letter-spacing: 0;
-  font-stretch: normal;
+  font-size: clamp(36px, 4.2vw, 64px);
+  line-height: 1.05;
   color: #fff;
   text-wrap: balance;
 }
-@media (max-width: 767.98px) {
-  .hero-h1 { font-size: clamp(30px, 8vw, 40px); }
-}
-/* The hero's quote button: the same flat yellow, one size up. */
-.hero-quote {
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   height: 48px;
-  padding: 0 24px;
+  padding: 0 22px;
+  border-radius: 9999px;
   font-family: var(--font-sans);
   font-weight: 600;
   font-size: 15px;
+  white-space: nowrap;
 }
-.hero-tour {
-  display: inline-flex;
+.hero-btn-dark {
+  background: rgb(15 15 14 / 0.85);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  color: #fff;
+}
+.hero-btn-dark:hover {
+  background: #1f1f1d;
+  border-color: rgb(255 255 255 / 0.4);
+}
+.hero-perks {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 40px;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  font-size: 14px;
+  color: #e8e5df;
+}
+.hero-perks li {
+  display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
-  font-size: 15px;
-  font-weight: 500;
-  color: #fff;
-  text-decoration: underline;
-  text-decoration-color: rgb(255 255 255 / 0.35);
-  text-underline-offset: 5px;
-  transition: text-decoration-color 0.3s var(--ease-silk);
 }
-.hero-tour:hover,
-.hero-tour:focus-visible {
-  text-decoration-color: var(--color-level);
+@media (max-width: 767.98px) {
+  .hero-page { padding: 12px; }
+  .hero-card {
+    --pos: 62% 35%;
+    height: 88svh;
+    border-radius: 22px;
+  }
+  .hero-word { font-size: min(30vw, calc(88svh * 0.4)); }
+  .hero-menu {
+    margin: 12px;
+    padding: 8px 8px 8px 16px;
+  }
+  .hero-title { font-size: clamp(30px, 8vw, 40px); }
 }
-.hero-tour .play {
-  font-size: 10px;
-  color: var(--color-level);
+
+/* Entrance, once the preloader lifts: the letters rise out of their mask
+   (0.8 s, 40 ms apart), everything else fades in (0.5 s). */
+.hero-letter {
+  transform: translate3d(0, 105%, 0);
+}
+.hero-fade {
+  opacity: 0;
+}
+html[data-loaded] .hero-letter {
+  transform: none;
+  transition: transform 0.8s var(--ease-silk);
+  transition-delay: calc(var(--i) * 40ms);
+}
+html[data-loaded] .hero-fade {
+  opacity: 1;
+  transition: opacity 0.5s ease 0.3s;
 }
 
 /* Small flat pill buttons. Sizes and tracking in whole / fixed px so the
@@ -336,15 +434,6 @@ body {
 .btn-fx:active { --cta: #ffcf2e; }
 .btn-glass.btn-fx:active::before { background-color: var(--glass-tint-hi); }
 
-/* The arrow down under the buttons: a slow glow on a loop. */
-.hero-down svg {
-  animation: down-glow 2.4s ease-in-out infinite;
-}
-@keyframes down-glow {
-  0%, 100% { opacity: 0.45; transform: translate3d(0, 0, 0); filter: none; }
-  50% { opacity: 1; transform: translate3d(0, 3px, 0); filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.7)); }
-}
-
 /* ---- Chrome that waits its turn -------------------------------------------
    html[data-nav]: the renovation is finished (Stage). html[data-cta]: the
    hero's quote button has gone (Stage). Until data-chrome-ready the first
@@ -459,7 +548,7 @@ html[data-fast] .tour-badge {
 
 @media (prefers-reduced-motion: reduce) {
   .grain { animation: none; }
-  .hero-down svg { animation: none; opacity: 0.8; }
+  .hero-letter, .hero-fade { transform: none !important; opacity: 1 !important; transition: none !important; }
   .btn-fx,
   .btn-fx:hover,
   .btn-fx:focus-visible { transform: none !important; animation: none !important; box-shadow: none !important; }

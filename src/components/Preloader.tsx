@@ -20,6 +20,8 @@ export function Preloader({progress}: {progress: number}) {
 
   useEffect(() => {
     if (!done) return;
+    // The hero's entrance starts as the curtain lifts.
+    document.documentElement.setAttribute('data-loaded', '');
     const t = window.setTimeout(() => setGone(true), 1600);
     return () => window.clearTimeout(t);
   }, [done]);
