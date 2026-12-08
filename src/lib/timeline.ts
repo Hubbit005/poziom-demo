@@ -1,5 +1,5 @@
 import {createRemap, type Beat} from './timeRemap';
-import {DURATION, FPS} from './frames';
+import {DURATION} from './frames';
 import {clamp} from './math';
 
 /**

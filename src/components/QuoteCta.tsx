@@ -5,7 +5,7 @@ import {PhoneIcon} from './PhoneIcon';
 type Variant = 'hero' | 'float' | 'bar';
 
 const SIZE: Record<Variant, string> = {
-  hero: 'btn-s',
+  hero: 'hero-quote max-md:w-full',
   float: 'btn-s h-9! px-4!',
   bar: 'label h-12 w-full px-4 text-[11px]',
 };
