@@ -3,8 +3,7 @@ import {FPS, FRAME_COUNT, loadFrames, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {isTouring} from '../lib/autoplay';
-import {HERO_OUT, OUTRO_IN, REMAP, STATIONS, U_DONE, U_FILM_START, cardAt, focalAt} from '../lib/timeline';
-import {HeroCopy} from './HeroCopy';
+import {OUTRO_IN, REMAP, STATIONS, U_DONE, U_FILM_START, cardAt, focalAt} from '../lib/timeline';
 import {Outro} from './Outro';
 import {ChapterRail} from './ChapterRail';
 
@@ -26,10 +25,8 @@ type Props = {onProgress: (loaded: number) => void};
 export function Stage({onProgress}: Props) {
   const root = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const heroRef = useRef<HTMLDivElement>(null);
   const outroRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
-  const vignetteRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = root.current!;
@@ -40,7 +37,7 @@ export function Stage({onProgress}: Props) {
 
     const mobile = () => window.innerWidth < 768;
     const set: FrameSet = mobile() ? 'm' : 'd';
-    // The hero frame, then every hold frame, so each landing is sharp first.
+    // The first frame, then every hold frame, so each landing is sharp first.
     const holds = [0, ...STATIONS].map((s) => Math.round(s * FPS));
     const cancel = loadFrames(set, holds, (i, img) => {
       frames[i] = img;
@@ -85,9 +82,6 @@ export function Stage({onProgress}: Props) {
     let last = performance.now();
     let dirty = true;
     let lastKey = '';
-    const heroEls = () => Array.from(heroRef.current?.querySelectorAll<HTMLElement>('[data-out]') ?? []);
-    let heroNodes = heroEls();
-    let heroK = -1;
     let outroK = -1;
     let railState = '';
     const html = document.documentElement;
@@ -110,10 +104,10 @@ export function Stage({onProgress}: Props) {
       playhead = touring || Math.abs(diff) <= step ? target : playhead + Math.sign(diff) * step;
 
       // The nav bar only comes in once the bathroom is finished (and stays
-      // below the film); the floating quote button once the hero's own is gone.
-      const hk = range(u, HERO_OUT[0], HERO_OUT[1]);
+      // below the film); the floating quote button once the hero card has
+      // mostly scrolled away (the film's top is in the upper half).
       const nav = u >= U_DONE - 0.002;
-      const cta = hk >= 0.75;
+      const cta = rect.top < window.innerHeight * 0.5;
       if (nav !== navOn || cta !== ctaOn) {
         const first = navOn === null;
         navOn = nav;
@@ -122,30 +116,6 @@ export function Stage({onProgress}: Props) {
         html.toggleAttribute('data-cta', cta);
         // The first state (a page opened on #cennik) shows at once, no fade.
         if (first) requestAnimationFrame(() => requestAnimationFrame(() => html.setAttribute('data-chrome-ready', '')));
-      }
-
-      // Hero copy blurs away in a stagger; the lens falloff comes in as it goes.
-      if (hk !== heroK) {
-        heroK = hk;
-        if (!heroNodes.length) heroNodes = heroEls();
-        const stagger = 0.4 / Math.max(1, heroNodes.length - 1);
-        heroNodes.forEach((n, i) => {
-          const k = clamp((hk - i * stagger) / 0.6);
-          // At rest no transform, filter or opacity at all: the type stays in
-          // the page's own layer, on whole pixels, sharp.
-          if (k <= 0.001) {
-            n.style.opacity = '';
-            n.style.filter = '';
-            n.style.transform = '';
-            return;
-          }
-          n.style.opacity = String(1 - k);
-          n.style.filter = `blur(${(k * 14).toFixed(2)}px)`;
-          n.style.transform = `translateY(${Math.round(-k * 26)}px)`;
-        });
-        if (heroRef.current) heroRef.current.style.visibility = hk >= 1 ? 'hidden' : 'visible';
-        if (vignetteRef.current) vignetteRef.current.style.opacity = hk.toFixed(3);
-        dirty = true;
       }
 
       // Outro lines rise out of their masks.
@@ -214,14 +184,6 @@ export function Stage({onProgress}: Props) {
     <section ref={root} id="film" aria-label="Remont łazienki od A do Z — film" className="relative h-[650svh] max-md:h-[600svh]">
       <div className="sticky top-0 h-svh overflow-hidden bg-ink">
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
-        {/* Lens falloff: off on the hero (the wall stays clean), in as the hero goes */}
-        <div
-          ref={vignetteRef}
-          aria-hidden
-          style={{opacity: 0}}
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_45%,transparent_55%,rgb(14_14_14/0.55))]"
-        />
-        <HeroCopy ref={heroRef} />
         <Outro ref={outroRef} />
         <ChapterRail ref={railRef} />
       </div>

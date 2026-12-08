@@ -30,16 +30,35 @@ export const nav: NavItem[] = [
 ];
 
 export const hero = {
+  /** The giant word behind the worker. */
+  word: 'POZIOM',
+  tagline: 'Wykończenia wnętrz',
+  topbar: 'Kompleksowe prace budowlane i wykończeniowe',
+  area: 'Gorzów Wlkp. i okolice',
+  menu: [
+    {label: 'Usługi', href: '#uslugi'},
+    {label: 'Jak pracujemy', href: '#film'},
+    {label: 'Cennik', href: '#cennik'},
+    {label: 'Kontakt', href: '#kontakt'},
+  ],
   eyebrow: 'Wojciech Raniś · Gorzów Wlkp.',
   /** The page's h1. */
-  headline: 'Remonty łazienek i wykończenia wnętrz',
+  headline: 'Łazienki, które trzymają poziom.',
+  // PRZYKŁAD: zdanie o stałej cenie do potwierdzenia z klientem.
   /** Desktop only; phones skip it. */
-  lead: 'Od surowych ścian do gotowej łazienki. Jedna ekipa, jeden termin.',
+  lead: 'Od skucia starych płytek po ostatni silikon. Jedna ekipa, stała cena na piśmie, meble na wymiar.',
   quote: 'Bezpłatna wycena',
-  tour: 'Zobacz remont krok po kroku',
-  /** The tour link on phones. */
-  tourShort: 'Zobacz remont',
-  down: 'Przewiń w dół',
+  quoteArrow: 'Bezpłatna wycena →',
+  /** The menu's quote button on phones. */
+  quoteShort: 'Wycena',
+  tour: 'Zobacz remont →',
+  // PRZYKŁAD: atuty do potwierdzenia z klientem.
+  perks: ['Stała cena na piśmie', 'Wycena ze zdjęć', 'Jedna ekipa od A do Z', 'Meble na wymiar'],
+  image: {
+    bg: `${import.meta.env.BASE_URL}hero/hero-tlo.webp`,
+    figure: `${import.meta.env.BASE_URL}hero/hero-postac.webp`,
+    alt: 'Fachowiec POZIOM w wykończonej łazience',
+  },
 };
 
 /** The time-lapse tour ("Zobacz remont krok po kroku"). */

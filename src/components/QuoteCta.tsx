@@ -2,10 +2,9 @@ import {contact, hero} from '../content';
 import {quoteStore} from '../lib/quote';
 import {PhoneIcon} from './PhoneIcon';
 
-type Variant = 'hero' | 'float' | 'bar';
+type Variant = 'float' | 'bar';
 
 const SIZE: Record<Variant, string> = {
-  hero: 'hero-quote max-md:w-full',
   float: 'btn-s h-9! px-4!',
   bar: 'label h-12 w-full px-4 text-[11px]',
 };
@@ -13,7 +12,7 @@ const SIZE: Record<Variant, string> = {
 /**
  * The page's main action, one flat look everywhere: level yellow, ink type,
  * no border, glow or arrow. The only yellow button on screen. Used in the
- * hero, as the floating button (desktop) and in the phone bar.
+ * hero card, as the floating button (desktop) and in the phone bar.
  */
 export function QuoteCta({variant, className = ''}: {variant: Variant; className?: string}) {
   return (

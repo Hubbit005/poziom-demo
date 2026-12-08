@@ -16,7 +16,7 @@ import {END, OUTRO_IN, REMAP, STATIONS, U_FILM_START} from './timeline';
  * skips the stretches where the page scrolls but the film stands still.
  *
  * Time split at 1×:
- * - HERO_S: the hero type blurs away (u 0 → U_FILM_START);
+ * - HERO_S: the short hold on the first frame (u 0 → U_FILM_START);
  * - the film: one leg per station (0 → INSTAL → TILES → END), each with a
  *   short ease in and out, MOVE_S in all; after each leg it rests on the
  *   station for HOLD_DESKTOP_S (HOLD_PHONE_S under 768 px);
@@ -30,7 +30,7 @@ import {END, OUTRO_IN, REMAP, STATIONS, U_FILM_START} from './timeline';
 
 export type AutoplayStatus = 'off' | 'loading' | 'playing' | 'paused';
 
-const HERO_S = 0.4;
+const HERO_S = 0.15;
 /** Seconds the film spends moving, all legs together. */
 const MOVE_S = 8.4;
 const OUTRO_S = 0.7;

@@ -6,7 +6,7 @@ import {clamp} from './math';
  * The whole page is one camera move through a single bathroom renovation:
  * raw room → installations → large-format tiles → finished bathroom. The
  * film runs evenly with the scroll the whole way through; it rests only on
- * the hero (while its type fades) and at the end (finished room, outro).
+ * the first frame (as the film pins) and at the end (finished room, outro).
  * `u` is scroll progress through the pinned stage.
  *
  * The film is one continuous shot. Its three stations, in film seconds:
@@ -23,7 +23,7 @@ export const END = DURATION;
 export const STATIONS = [INSTAL, TILES, END] as const;
 
 /** Film moves from U_FILM_START to U_DONE; EASE is the short run-up and stop at either end. */
-const FILM_A = 0.06;
+const FILM_A = 0.012;
 const FILM_B = 0.9;
 const EASE = 0.04;
 /** Film seconds covered by each ease: half the steady speed over EASE. */
@@ -31,7 +31,7 @@ const EASE_T = (END * EASE) / 2 / (FILM_B - FILM_A - EASE);
 
 export const BEATS: Beat[] = [
   [0, 0],
-  [FILM_A, 0], // hero holds while its type fades away
+  [FILM_A, 0], // a beat on the first frame as the film pins
   [FILM_A + EASE, EASE_T], // run-up, then one even speed
   [FILM_B - EASE, END - EASE_T], // …through the whole renovation
   [FILM_B, END], // finished bathroom
@@ -40,13 +40,12 @@ export const BEATS: Beat[] = [
 
 export const REMAP = createRemap(BEATS, DURATION);
 
-/** Scroll progress where the film starts moving (the end of the hero hold). */
+/** Scroll progress where the film starts moving (the end of the first-frame hold). */
 export const U_FILM_START = BEATS.reduce((u, b) => (b[1] <= 0 ? b[0] : u), 0);
 /** Scroll progress where the film first reaches END: the renovation is finished. */
 export const U_DONE = BEATS.find((b) => b[1] >= END)![0];
 
-/** Hero copy out, outro copy in. */
-export const HERO_OUT: [number, number] = [0.006, 0.07];
+/** Outro copy in. */
 export const OUTRO_IN: [number, number] = [0.92, 0.97];
 
 /**
