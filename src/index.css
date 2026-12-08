@@ -144,26 +144,67 @@ body {
 
 /* ---- Hero ------------------------------------------------------------------ */
 
-/* Top right, on the back wall: the Stage sets the block's font-size (the
-   name's) and position; everything here is in em of the name. */
-.hero-bar {
-  width: 0.9em;
-  height: 0.12em;
-  margin-bottom: 0.25em;
-  border-radius: 0.03em;
-  background: var(--color-level);
+/* Version A: a dark band over the left of the frame (the bottom on phones),
+   the right shows the clean film. One flat tint, a 48 px fade at its edge. */
+.hero-band {
+  --band: rgb(18 17 15 / 0.82);
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 58%;
+  background: linear-gradient(to right, var(--band) calc(100% - 48px), transparent);
 }
-.hero-name {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  line-height: 0.98;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  color: #f7f5f1;
-  text-shadow:
-    0 0.25vw 0.2vw rgb(0 0 0 / 0.45),
-    0 0.6vw 2.4vw rgb(0 0 0 / 0.55);
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .hero-band { width: 72%; }
+}
+@media (max-width: 767.98px) {
+  .hero-band {
+    inset: auto 0 0 0;
+    width: auto;
+    height: 55%;
+    background: linear-gradient(to top, var(--band) calc(100% - 32px), transparent);
+  }
+}
+.hero-h1 {
+  font-family: 'Oswald', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: 1.02;
+  letter-spacing: 0;
+  font-stretch: normal;
+  color: #fff;
+  text-wrap: balance;
+}
+@media (max-width: 767.98px) {
+  .hero-h1 { font-size: clamp(30px, 8vw, 40px); }
+}
+/* The hero's quote button: the same flat yellow, one size up. */
+.hero-quote {
+  height: 48px;
+  padding: 0 24px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 15px;
+}
+.hero-tour {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.35);
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.3s var(--ease-silk);
+}
+.hero-tour:hover,
+.hero-tour:focus-visible {
+  text-decoration-color: var(--color-level);
+}
+.hero-tour .play {
+  font-size: 10px;
+  color: var(--color-level);
 }
 
 /* Small flat pill buttons. Sizes and tracking in whole / fixed px so the

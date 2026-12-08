@@ -3,15 +3,16 @@
  * scrubbing a <video> means async seeks that drop under fast scrolling, while
  * pre-decoded bitmaps make picking a frame an array index.
  *
- * Source: three 25 fps shots of 130 frames (raw room → installations → tiles →
- * finished bathroom). Shots 01 and 02 end on a held frame that repeats the one
- * before it; that duplicate is dropped at each join (388 frames), then the
- * sequence is resampled to 24 fps. Desktop frames keep the full 1920 px source
- * width (WebP q80, the most that fits 50 MB), phone frames are 1080 px (q85);
- * both get a light unsharp pass (unsharp=5:5:0.6, luma only).
+ * Source: source/film/timelapse.mp4, one continuous 24 fps shot (fixed
+ * camera, raw room → installations → tiles → finished bathroom), 1920×1080,
+ * 289 frames, no joins, so no frame is dropped. Desktop frames keep the full
+ * 1920 px source width, phone frames are 1080 px; both WebP q85 with a light
+ * unsharp pass (unsharp=5:5:0.6, luma only):
+ *   ffmpeg -i timelapse.mp4 -vf "fps=24,unsharp=5:5:0.6:5:5:0" -c:v libwebp -quality 85 d/c%03d.webp
+ *   ffmpeg -i timelapse.mp4 -vf "fps=24,scale=1080:-2:flags=lanczos,unsharp=5:5:0.6:5:5:0" -c:v libwebp -quality 85 m/c%03d.webp
  */
 
-export const FRAME_COUNT = 372;
+export const FRAME_COUNT = 289;
 export const FPS = 24;
 export const DURATION = (FRAME_COUNT - 1) / FPS;
 

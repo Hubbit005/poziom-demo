@@ -30,16 +30,19 @@ export const nav: NavItem[] = [
 ];
 
 export const hero = {
-  /** The page's h1 (screen readers, search). On screen it is painted on the wall. */
-  headline: 'Wykończenia, które trzymają poziom.',
-  /** The same line as painted on the hero wall; the last line gets the yellow underline. */
-  sign: ['Wykończenia,', 'które trzymają', 'poziom.'],
-  tour: 'Przeprowadź remont',
-  quote: 'Zamów wycenę',
+  eyebrow: 'Wojciech Raniś · Gorzów Wlkp.',
+  /** The page's h1. */
+  headline: 'Remonty łazienek i wykończenia wnętrz',
+  /** Desktop only; phones skip it. */
+  lead: 'Od surowych ścian do gotowej łazienki. Jedna ekipa, jeden termin.',
+  quote: 'Bezpłatna wycena',
+  tour: 'Zobacz remont krok po kroku',
+  /** The tour link on phones. */
+  tourShort: 'Zobacz remont',
   down: 'Przewiń w dół',
 };
 
-/** The time-lapse tour ("Przeprowadź remont"). */
+/** The time-lapse tour ("Zobacz remont krok po kroku"). */
 export const tour = {
   loading: 'Ładuję…',
   fast: '2×',
