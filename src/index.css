@@ -144,17 +144,16 @@ body {
 
 /* ---- Hero ------------------------------------------------------------------ */
 
-/* One card on the page's dark ground. Inside, three layers of the same size
-   and crop: the photo, the POZIOM word, the cut-out worker on top. */
+/* Full width under the 64 px nav. Inside, three layers of the same size and
+   crop: the photo, the POZIOM word, the cut-out worker on top. */
 .hero-page {
   background: #0f0f0e;
-  padding: 16px;
+  padding-top: 64px;
 }
 .hero-card {
   --pos: center 35%;
   position: relative;
-  height: calc(100svh - 32px);
-  border-radius: 28px;
+  height: calc(100svh - 64px);
   overflow: hidden;
   isolation: isolate;
   background: #1a1916;
@@ -179,7 +178,7 @@ body {
   justify-content: center;
   font-family: 'Oswald', ui-sans-serif, system-ui, sans-serif;
   font-weight: 600;
-  font-size: min(26vw, calc((100svh - 32px) * 0.4));
+  font-size: min(26vw, calc((100svh - 64px) * 0.4));
   line-height: 1;
   letter-spacing: -0.02em;
   color: rgb(243 239 232 / 0.92);
@@ -201,33 +200,6 @@ body {
   height: 45%;
   background: linear-gradient(to bottom, transparent, rgb(10 10 10 / 0.75));
   pointer-events: none;
-}
-.hero-strip {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 34px;
-  padding: 0 28px;
-  background: #0f0f0e;
-  font-size: 12px;
-  color: rgb(242 240 236 / 0.75);
-}
-.hero-menu {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin: 20px;
-  padding: 10px 10px 10px 20px;
-  border-radius: 14px;
-  background: rgb(255 255 255 / 0.9);
-}
-.hero-link {
-  transition: color 0.2s ease;
-}
-.hero-link:hover,
-.hero-link:focus-visible {
-  color: var(--color-level-deep);
 }
 .hero-title {
   font-family: var(--font-sans);
@@ -273,17 +245,11 @@ body {
   gap: 10px;
 }
 @media (max-width: 767.98px) {
-  .hero-page { padding: 12px; }
   .hero-card {
     --pos: 62% 35%;
     height: 88svh;
-    border-radius: 22px;
   }
   .hero-word { font-size: min(30vw, calc(88svh * 0.4)); }
-  .hero-menu {
-    margin: 12px;
-    padding: 8px 8px 8px 16px;
-  }
   .hero-title { font-size: clamp(30px, 8vw, 40px); }
 }
 
@@ -434,42 +400,75 @@ html[data-loaded] .hero-fade {
 .btn-fx:active { --cta: #ffcf2e; }
 .btn-glass.btn-fx:active::before { background-color: var(--glass-tint-hi); }
 
-/* ---- Chrome that waits its turn -------------------------------------------
-   html[data-nav]: the renovation is finished (Stage). html[data-cta]: the
-   hero's quote button has gone (Stage). Until data-chrome-ready the first
-   state applies without a transition. Hidden means hidden for the keyboard
-   too: visibility flips after the fade. */
-.site-nav,
-.quote-float {
+/* ---- Top nav -----------------------------------------------------------------
+   White, fixed, 64 px. Its quote button fades in once the hero is off screen
+   (html[data-past-hero], set by the Hero); hidden for the keyboard too. */
+.site-nav {
+  height: 64px;
+  background: #fff;
+  border-bottom: 1px solid rgb(0 0 0 / 0.08);
+}
+.nav-link {
+  transition: color 0.2s ease;
+}
+.nav-link:hover,
+.nav-link:focus-visible {
+  color: var(--color-level-deep);
+}
+.nav-quote {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 0.5s var(--ease-silk),
-    transform 0.5s var(--ease-silk),
-    visibility 0s linear 0.5s;
+    opacity 0.3s ease,
+    visibility 0s linear 0.3s;
 }
-.site-nav {
-  transform: translate3d(0, -12px, 0);
-}
-.quote-float {
-  transform: scale(0.96);
-  transform-origin: 100% 100%;
-}
-html[data-nav] .site-nav,
-html[data-cta] .quote-float {
+html[data-past-hero] .nav-quote {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: none;
   transition:
-    opacity 0.5s var(--ease-silk),
-    transform 0.5s var(--ease-silk),
+    opacity 0.3s ease,
     visibility 0s;
 }
-html:not([data-chrome-ready]) .site-nav,
-html:not([data-chrome-ready]) .quote-float {
-  transition: none;
+
+/* ---- Between the hero and the film ------------------------------------------ */
+.film-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-height: 40vh;
+  padding: 48px 24px;
+  background: #0f0f0e;
+  text-align: center;
+}
+.film-intro-title {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(24px, 3vw, 40px);
+  line-height: 1.2;
+  color: #fff;
+  text-wrap: balance;
+}
+.film-intro-down {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: rgb(255 255 255 / 0.7);
+  transition: color 0.2s ease;
+}
+.film-intro-down:hover {
+  color: var(--color-level);
+}
+.film-intro-down svg {
+  animation: down-nudge 2.4s ease-in-out infinite;
+}
+@keyframes down-nudge {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, 4px, 0); }
 }
 
 /* ---- The quote button ------------------------------------------------------ */
@@ -516,8 +515,7 @@ html[data-pulse] .quote-cta {
     visibility 0s linear 0s;
 }
 html[data-autoplay] .call-dot,
-html[data-autoplay] .mobile-bar,
-html[data-autoplay] .quote-float {
+html[data-autoplay] .mobile-bar {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -554,6 +552,7 @@ html[data-fast] .tour-badge {
   .btn-fx:focus-visible { transform: none !important; animation: none !important; box-shadow: none !important; }
   .btn-glass.btn-fx::after { animation: none !important; opacity: 0 !important; }
   html[data-pulse] .quote-cta { animation: none; }
-  .site-nav, .quote-float { transition: none; }
+  .nav-quote { transition: none; }
+  .film-intro-down svg { animation: none; }
   [data-reveal] { transition: none; opacity: 1; transform: none; filter: none; }
 }

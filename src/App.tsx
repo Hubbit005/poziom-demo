@@ -10,12 +10,12 @@ import {QuoteDrawer} from './components/QuoteDrawer';
 import {MobileBar} from './components/MobileBar';
 import {Preloader} from './components/Preloader';
 import {AutoplayControls} from './components/AutoplayControls';
-import {FloatingQuote} from './components/QuoteCta';
+import {CallDot} from './components/QuoteCta';
 
 export default function App() {
   const reduced = useReducedMotion();
   const [progress, setProgress] = useState(0);
-  const onProgress = useCallback((p: number) => setProgress((cur) => Math.max(cur, p)), []);
+  const onReady = useCallback(() => setProgress(1), []);
 
   useEffect(() => startScroll(reduced), [reduced]);
 
@@ -37,13 +37,13 @@ export default function App() {
       <Preloader progress={progress} />
       <Nav />
       <main>
-        <Hero />
-        <Stage onProgress={onProgress} />
+        <Hero onReady={onReady} />
+        <Stage />
         <Showcase />
       </main>
       <Footer />
       <MobileBar />
-      <FloatingQuote />
+      <CallDot />
       <AutoplayControls />
       <QuoteDrawer />
       <div className="grain" aria-hidden />

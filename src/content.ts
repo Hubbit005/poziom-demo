@@ -20,37 +20,26 @@ export const contact = {
   instagram: 'https://www.instagram.com/poziom_wojciechranis/',
 };
 
-export type NavItem = {label: string; href?: string; quote?: boolean};
+export type NavItem = {label: string; href: string};
 
 export const nav: NavItem[] = [
-  {label: 'Usługi', href: '#film'},
-  {label: 'Realizacja', href: '#realizacja'},
+  {label: 'Usługi', href: '#uslugi'},
+  {label: 'Jak pracujemy', href: '#film'},
   {label: 'Cennik', href: '#cennik'},
-  {label: 'Wycena', quote: true},
+  {label: 'Kontakt', href: '#kontakt'},
 ];
 
 export const hero = {
   /** The giant word behind the worker. */
   word: 'POZIOM',
   tagline: 'Wykończenia wnętrz',
-  topbar: 'Kompleksowe prace budowlane i wykończeniowe',
-  area: 'Gorzów Wlkp. i okolice',
-  menu: [
-    {label: 'Usługi', href: '#uslugi'},
-    {label: 'Jak pracujemy', href: '#film'},
-    {label: 'Cennik', href: '#cennik'},
-    {label: 'Kontakt', href: '#kontakt'},
-  ],
   eyebrow: 'Wojciech Raniś · Gorzów Wlkp.',
   /** The page's h1. */
   headline: 'Łazienki, które trzymają poziom.',
   // PRZYKŁAD: zdanie o stałej cenie do potwierdzenia z klientem.
   /** Desktop only; phones skip it. */
   lead: 'Od skucia starych płytek po ostatni silikon. Jedna ekipa, stała cena na piśmie, meble na wymiar.',
-  quote: 'Bezpłatna wycena',
   quoteArrow: 'Bezpłatna wycena →',
-  /** The menu's quote button on phones. */
-  quoteShort: 'Wycena',
   tour: 'Zobacz remont →',
   // PRZYKŁAD: atuty do potwierdzenia z klientem.
   perks: ['Stała cena na piśmie', 'Wycena ze zdjęć', 'Jedna ekipa od A do Z', 'Meble na wymiar'],
@@ -59,6 +48,12 @@ export const hero = {
     figure: `${import.meta.env.BASE_URL}hero/hero-postac.webp`,
     alt: 'Fachowiec POZIOM w wykończonej łazience',
   },
+};
+
+/** The band between the hero and the film. */
+export const filmIntro = {
+  title: 'Zobacz, jak wygląda remont krok po kroku',
+  down: 'Przewiń do filmu',
 };
 
 /** The time-lapse tour ("Zobacz remont krok po kroku"). */

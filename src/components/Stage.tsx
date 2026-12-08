@@ -1,4 +1,6 @@
 import {useEffect, useRef} from 'react';
+import {filmIntro} from '../content';
+import {scrollToHash} from '../lib/scroll';
 import {FPS, FRAME_COUNT, loadFrames, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
@@ -6,9 +8,6 @@ import {isTouring} from '../lib/autoplay';
 import {OUTRO_IN, REMAP, STATIONS, U_DONE, U_FILM_START, cardAt, focalAt} from '../lib/timeline';
 import {Outro} from './Outro';
 import {ChapterRail} from './ChapterRail';
-
-/** Frames the preloader waits for before lifting (coarse spread across the film). */
-const READY_AT = 28;
 
 type Crop = {s: number; sx: number; sy: number};
 
@@ -20,10 +19,9 @@ function cropFor(iw: number, ih: number, rw: number, rh: number, fx: number, fy:
   return {s, sx: clamp(fx * iw - vw / 2, 0, iw - vw), sy: clamp(fy * ih - vh / 2, 0, ih - vh)};
 }
 
-type Props = {onProgress: (loaded: number) => void};
-
-export function Stage({onProgress}: Props) {
+export function Stage() {
   const root = useRef<HTMLElement>(null);
+  const introRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const outroRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
@@ -33,18 +31,23 @@ export function Stage({onProgress}: Props) {
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext('2d', {alpha: false})!;
     const frames: (HTMLImageElement | undefined)[] = new Array(FRAME_COUNT);
-    let loaded = 0;
-
-    const mobile = () => window.innerWidth < 768;
-    const set: FrameSet = mobile() ? 'm' : 'd';
+    // Frames load only once the intro band nears the screen, not at start.
     // The first frame, then every hold frame, so each landing is sharp first.
-    const holds = [0, ...STATIONS].map((s) => Math.round(s * FPS));
-    const cancel = loadFrames(set, holds, (i, img) => {
-      frames[i] = img;
-      loaded++;
-      if (loaded <= READY_AT + 1) onProgress(Math.min(1, loaded / READY_AT));
-      dirty = true;
-    });
+    let cancel = () => {};
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const set: FrameSet = window.innerWidth < 768 ? 'm' : 'd';
+        const holds = [0, ...STATIONS].map((s) => Math.round(s * FPS));
+        cancel = loadFrames(set, holds, (i, img) => {
+          frames[i] = img;
+          dirty = true;
+        });
+      },
+      {rootMargin: '50%'},
+    );
+    io.observe(introRef.current!);
 
     // ---- canvas sizing -------------------------------------------------
     let W = 0;
@@ -84,9 +87,6 @@ export function Stage({onProgress}: Props) {
     let lastKey = '';
     let outroK = -1;
     let railState = '';
-    const html = document.documentElement;
-    let navOn: boolean | null = null;
-    let ctaOn: boolean | null = null;
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -102,21 +102,6 @@ export function Stage({onProgress}: Props) {
       const diff = target - playhead;
       const step = Math.max(1.25, Math.abs(diff) * 3.2) * dt;
       playhead = touring || Math.abs(diff) <= step ? target : playhead + Math.sign(diff) * step;
-
-      // The nav bar only comes in once the bathroom is finished (and stays
-      // below the film); the floating quote button once the hero card has
-      // mostly scrolled away (the film's top is in the upper half).
-      const nav = u >= U_DONE - 0.002;
-      const cta = rect.top < window.innerHeight * 0.5;
-      if (nav !== navOn || cta !== ctaOn) {
-        const first = navOn === null;
-        navOn = nav;
-        ctaOn = cta;
-        html.toggleAttribute('data-nav', nav);
-        html.toggleAttribute('data-cta', cta);
-        // The first state (a page opened on #cennik) shows at once, no fade.
-        if (first) requestAnimationFrame(() => requestAnimationFrame(() => html.setAttribute('data-chrome-ready', '')));
-      }
 
       // Outro lines rise out of their masks.
       const ok = range(u, OUTRO_IN[0], OUTRO_IN[1]);
@@ -174,19 +159,30 @@ export function Stage({onProgress}: Props) {
     window.addEventListener('resize', onResize);
     return () => {
       off();
+      io.disconnect();
       cancel();
       ro.disconnect();
       window.removeEventListener('resize', onResize);
     };
-  }, [onProgress]);
+  }, []);
 
   return (
+    <>
+    <section ref={introRef} aria-label={filmIntro.title} className="film-intro">
+      <h2 className="film-intro-title">{filmIntro.title}</h2>
+      <button type="button" aria-label={filmIntro.down} onClick={() => scrollToHash('#film')} className="film-intro-down">
+        <svg width="12" height="28" viewBox="0 0 12 28" fill="none" aria-hidden>
+          <path d="M6 1v25M1.5 21.5 6 26l4.5-4.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+    </section>
     <section ref={root} id="film" aria-label="Remont łazienki od A do Z — film" className="relative h-[650svh] max-md:h-[600svh]">
-      <div className="sticky top-0 h-svh overflow-hidden bg-ink">
+      <div className="sticky top-16 h-[calc(100svh-64px)] overflow-hidden bg-ink">
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
         <Outro ref={outroRef} />
         <ChapterRail ref={railRef} />
       </div>
     </section>
+    </>
   );
 }

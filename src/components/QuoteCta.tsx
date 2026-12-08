@@ -1,42 +1,10 @@
-import {contact, hero} from '../content';
-import {quoteStore} from '../lib/quote';
+import {contact} from '../content';
 import {PhoneIcon} from './PhoneIcon';
 
-type Variant = 'float' | 'bar';
-
-const SIZE: Record<Variant, string> = {
-  float: 'btn-s h-9! px-4!',
-  bar: 'label h-12 w-full px-4 text-[11px]',
-};
-
-/**
- * The page's main action, one flat look everywhere: level yellow, ink type,
- * no border, glow or arrow. The only yellow button on screen. Used in the
- * hero card, as the floating button (desktop) and in the phone bar.
- */
-export function QuoteCta({variant, className = ''}: {variant: Variant; className?: string}) {
+/** Desktop, bottom right: a small round call button (hidden during the tour). */
+export function CallDot() {
   return (
-    <button
-      type="button"
-      onClick={() => quoteStore.open()}
-      className={`quote-cta btn-fx pointer-events-auto inline-flex items-center justify-center rounded-full text-ink ${SIZE[variant]} ${className}`}
-    >
-      {hero.quote}
-    </button>
-  );
-}
-
-/**
- * Desktop, bottom right: a small round call button, on the hero and all the
- * way down (hidden during the tour), and to its left the quote button once
- * the hero's own has gone.
- */
-export function FloatingQuote() {
-  return (
-    <div className="corner-actions fixed right-[round(3vw,1px)] bottom-[calc(round(3.5vh,1px)+33px)] z-[45] flex items-center gap-3 max-md:hidden">
-      <div className="quote-float">
-        <QuoteCta variant="float" />
-      </div>
+    <div className="corner-actions fixed right-[round(3vw,1px)] bottom-[calc(round(3.5vh,1px)+33px)] z-[45] max-md:hidden">
       <a
         href={contact.phoneHref}
         aria-label={`Zadzwoń: ${contact.phone}`}
