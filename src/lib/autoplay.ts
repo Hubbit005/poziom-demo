@@ -2,13 +2,14 @@ import {useSyncExternalStore} from 'react';
 import {framesSettled, onFramesSettled} from './frames';
 import {clamp, smoothstep} from './math';
 import {hasSmoothScroll, onBeforeFrame, onTakeover, setScrollNow} from './scroll';
-import {END, OUTRO_IN, REMAP, U_FILM_START} from './timeline';
+import {END, OUTRO_IN, REMAP, STATIONS, U_FILM_START} from './timeline';
 
 /**
- * "Przeprowadź remont": the whole renovation as one time-lapse, no stops.
+ * "Zobacz remont krok po kroku": the whole renovation as one time-lapse that
+ * rests at each station (installations, tiles, finished bathroom).
  *
  * The tour runs on its own clock, `progress` (0 → 1), which advances by
- * `dt × rate / RUN_SECONDS` each frame (`rate` is 1, or 2 while the user
+ * `dt × rate / runSeconds` each frame (`rate` is 1, or 2 while the user
  * holds the film). Progress maps to film time, film time maps back to a
  * scroll position through the inverse of `REMAP`, and the page is put there
  * on the one Lenis instance. Driving film time rather than scroll speed
@@ -16,7 +17,9 @@ import {END, OUTRO_IN, REMAP, U_FILM_START} from './timeline';
  *
  * Time split at 1×:
  * - HERO_S: the hero type blurs away (u 0 → U_FILM_START);
- * - FILM_S: the film runs 0 → END, linear with a short ease in and out;
+ * - the film: one leg per station (0 → INSTAL → TILES → END), each with a
+ *   short ease in and out, MOVE_S in all; after each leg it rests on the
+ *   station for HOLD_DESKTOP_S (HOLD_PHONE_S under 768 px);
  * - OUTRO_S: the outro line rises (OUTRO_IN). Then it stops for good.
  *
  * Holding the film (mouse button, a finger, or Shift) plays at 2×; a short
@@ -28,14 +31,27 @@ import {END, OUTRO_IN, REMAP, U_FILM_START} from './timeline';
 export type AutoplayStatus = 'off' | 'loading' | 'playing' | 'paused';
 
 const HERO_S = 0.4;
-const FILM_S = 8.4;
+/** Seconds the film spends moving, all legs together. */
+const MOVE_S = 8.4;
 const OUTRO_S = 0.7;
-const RUN_SECONDS = HERO_S + FILM_S + OUTRO_S;
-/** Ease into and out of the film's steady speed. */
-const EASE_IN_S = 0.3;
-const EASE_OUT_S = 0.5;
-/** Steady film speed (film seconds per tour second at 1×), ≈ 1.9×. */
-const FILM_SPEED = END / (FILM_S - EASE_IN_S / 2 - EASE_OUT_S / 2);
+/** Rest on each station. */
+const HOLD_DESKTOP_S = 3.5;
+const HOLD_PHONE_S = 4;
+/** Ease out of and into each station. */
+const LEG_EASE_S = 0.35;
+/** Steady film speed (film seconds per tour second at 1×). */
+const FILM_SPEED = END / (MOVE_S - STATIONS.length * LEG_EASE_S);
+
+type Leg = {from: number; to: number; move: number};
+const LEGS: Leg[] = STATIONS.map((to, i) => {
+  const from = i ? STATIONS[i - 1] : 0;
+  return {from, to, move: (to - from) / FILM_SPEED + LEG_EASE_S};
+});
+
+/** Set when the tour starts: the hold depends on the screen. */
+let holdS = HOLD_DESKTOP_S;
+let filmS = MOVE_S + LEGS.length * holdS;
+let runSeconds = HERO_S + filmS + OUTRO_S;
 
 const FAST = 2;
 /** A press longer than this is a hold (2×); shorter is a click (pause). */
@@ -88,25 +104,38 @@ const targetRate = () => (status === 'playing' && (fastHeld || shiftHeld) ? FAST
 
 // ---- clock → film time → scroll ----------------------------------------------
 
-/** Film seconds after `s` seconds of the film stretch (trapezoid velocity). */
+/** Film seconds `s` seconds into one leg: trapezoid velocity, at rest at both ends. */
+function legTime(leg: Leg, s: number): number {
+  const d = leg.to - leg.from;
+  const e = LEG_EASE_S;
+  if (s <= 0) return leg.from;
+  if (s >= leg.move) return leg.to;
+  if (s < e) return leg.from + (FILM_SPEED * s * s) / (2 * e);
+  const tail = leg.move - s;
+  if (tail < e) return leg.to - (FILM_SPEED * tail * tail) / (2 * e);
+  return leg.from + Math.min(d, FILM_SPEED * (s - e / 2));
+}
+
+/** Film seconds after `s` seconds of the film stretch: each leg, then its station hold. */
 function filmTime(s: number): number {
-  if (s <= 0) return 0;
-  if (s >= FILM_S) return END;
-  if (s < EASE_IN_S) return (FILM_SPEED * s * s) / (2 * EASE_IN_S);
-  const tail = FILM_S - s;
-  if (tail < EASE_OUT_S) return END - (FILM_SPEED * tail * tail) / (2 * EASE_OUT_S);
-  return FILM_SPEED * (s - EASE_IN_S / 2);
+  for (const leg of LEGS) {
+    if (s < leg.move) return legTime(leg, s);
+    s -= leg.move;
+    if (s < holdS) return leg.to;
+    s -= holdS;
+  }
+  return END;
 }
 
 /** Scroll progress through the film section, and film time, for tour progress `p`. */
 function place(p: number): {u: number; t: number} {
-  const s = p * RUN_SECONDS;
+  const s = p * runSeconds;
   if (s < HERO_S) return {u: U_FILM_START * smoothstep(s / HERO_S), t: 0};
-  if (s < HERO_S + FILM_S) {
+  if (s < HERO_S + filmS) {
     const t = filmTime(s - HERO_S);
     return {u: Math.max(U_FILM_START, REMAP.inverse(t)), t};
   }
-  const k = clamp((s - HERO_S - FILM_S) / OUTRO_S);
+  const k = clamp((s - HERO_S - filmS) / OUTRO_S);
   const e = 1 - Math.pow(1 - k, 3);
   return {u: OUTRO_IN[0] + (OUTRO_IN[1] - OUTRO_IN[0]) * e, t: END};
 }
@@ -131,7 +160,7 @@ function frame(now: number) {
   const step = dt / RATE_SECONDS;
   rate = Math.abs(goal - rate) <= step ? goal : rate + Math.sign(goal - rate) * step;
 
-  if (status === 'playing') progress = Math.min(1, progress + (dt * rate) / RUN_SECONDS);
+  if (status === 'playing') progress = Math.min(1, progress + (dt * rate) / runSeconds);
   const {u, t} = place(progress);
   const y = filmY(u);
   if (y === null) return stop();
@@ -315,6 +344,9 @@ export function start() {
   }
   if (!document.getElementById('film')) return;
   stop();
+  holdS = window.innerWidth < 768 ? HOLD_PHONE_S : HOLD_DESKTOP_S;
+  filmS = MOVE_S + LEGS.length * holdS;
+  runSeconds = HERO_S + filmS + OUTRO_S;
   unbind = bind();
   if (framesSettled()) return begin();
   set('loading');

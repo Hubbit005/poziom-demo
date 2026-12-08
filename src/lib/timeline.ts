@@ -9,15 +9,18 @@ import {clamp} from './math';
  * the hero (while its type fades) and at the end (finished room, outro).
  * `u` is scroll progress through the pinned stage.
  *
- * Film seconds, measured on the joined 24 fps sequence: 0–T1 raw room →
- * installations, T1–T2 installations → tiles, T2–END tiles → finished room.
+ * The film is one continuous shot. Its three stations, in film seconds:
+ * - INSTAL 5.0 s (frame 121): pipes in the walls and the WC frame, no tiles yet;
+ * - TILES 7.5 s (frame 181): most walls tiled, no fittings yet;
+ * - END (frame 289, the last): the finished bathroom.
+ * Times set by the client brief (08.12.2026), not read off the frames.
  */
 
-/** Last frame of shot 01: frame 123 of the 24 fps sequence (shot 02 starts at 124, source join 129/25 s). */
-export const T1 = 123 / FPS;
-/** Last frame of shot 02: frame 247 of the 24 fps sequence (shot 03 starts at 248, source join 258/25 s). */
-export const T2 = 247 / FPS;
+export const INSTAL = 5.0;
+export const TILES = 7.5;
 export const END = DURATION;
+/** Every station of the tour, in film seconds. */
+export const STATIONS = [INSTAL, TILES, END] as const;
 
 /** Film moves from U_FILM_START to U_DONE; EASE is the short run-up and stop at either end. */
 const FILM_A = 0.06;
@@ -49,18 +52,29 @@ export const OUTRO_IN: [number, number] = [0.92, 0.97];
 /**
  * Where the subject sits in the 16:9 frame (0–1) at each film second. The
  * cover crop and the lean-in at each stage centre on it, which matters most
- * on portrait phones. Read off the frames at each shot's end:
- * - 0: the stripped back wall;
- * - T1: the new pipework between the WC frame and the shower riser, first tile row below;
- * - T2: the tiled wall with its levelling wedges;
- * - END: round LED mirror and the glass shower.
+ * on portrait phones. Carried over from the previous film's matching scenes
+ * (stripped wall, pipework, tiled wall, mirror and shower); not yet checked
+ * against the new frames.
  */
 export const FOCAL: [t: number, x: number, y: number][] = [
   [0, 0.5, 0.48],
-  [T1, 0.47, 0.58],
-  [T2, 0.5, 0.52],
+  [INSTAL, 0.47, 0.58],
+  [TILES, 0.5, 0.52],
   [END, 0.58, 0.44],
 ];
+
+/**
+ * The stage cards on the rail: which stage is lit at film second `t`. Each
+ * card switches at the midpoint between two stations, so it is on screen
+ * for the whole run-up to its own scene and while the film rests there.
+ */
+export const CARDS: [from: number, stage: number][] = [
+  [0, 0],
+  [(INSTAL + TILES) / 2, 1],
+  [(TILES + END) / 2, 2],
+];
+
+export const cardAt = (t: number) => CARDS.reduce((k, [from, stage]) => (t >= from ? stage : k), 0);
 
 export function focalAt(t: number): [number, number] {
   let i = 0;

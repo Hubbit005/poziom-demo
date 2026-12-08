@@ -3,7 +3,7 @@ import {FPS, FRAME_COUNT, loadFrames, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {isTouring} from '../lib/autoplay';
-import {END, HERO_OUT, OUTRO_IN, REMAP, T1, T2, U_DONE, U_FILM_START, focalAt} from '../lib/timeline';
+import {HERO_OUT, OUTRO_IN, REMAP, STATIONS, U_DONE, U_FILM_START, cardAt, focalAt} from '../lib/timeline';
 import {SIGN_FONT, SIGN_WEIGHT, measureSign, renderSign, type SignBitmap} from '../lib/wallSign';
 import {hero} from '../content';
 import {HeroCopy} from './HeroCopy';
@@ -61,7 +61,7 @@ export function Stage({onProgress}: Props) {
     const mobile = () => window.innerWidth < 768;
     const set: FrameSet = mobile() ? 'm' : 'd';
     // The hero frame, then every hold frame, so each landing is sharp first.
-    const holds = [0, T1, T2, END].map((s) => Math.round(s * FPS));
+    const holds = [0, ...STATIONS].map((s) => Math.round(s * FPS));
     const cancel = loadFrames(set, holds, (i, img) => {
       frames[i] = img;
       loaded++;
@@ -326,9 +326,9 @@ export function Stage({onProgress}: Props) {
         dirty = true;
       }
 
-      // Stage rail: the chapter follows the film's own shots.
+      // Stage rail: the card follows the film's stations.
       const ft = REMAP.at(u);
-      const chapter = u < U_FILM_START + 0.02 || u > U_DONE ? -1 : ft < T1 ? 0 : ft < T2 ? 1 : 2;
+      const chapter = u < U_FILM_START + 0.02 || u > U_DONE ? -1 : cardAt(ft);
       const fill = range(u, U_FILM_START, U_DONE);
       const rs = `${chapter}|${fill.toFixed(3)}`;
       if (rs !== railState && railRef.current) {
