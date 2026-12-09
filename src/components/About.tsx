@@ -8,7 +8,7 @@ import {TimelapseGuide} from './TimelapseGuide';
  */
 export function About() {
   return (
-    <ArcSection id="o-firmie" labelledBy="o-firmie-title" tone="white" first>
+    <ArcSection id="o-firmie" labelledBy="o-firmie-title" tone="light" bg="#ffffff" first>
       <div className="about-inner">
         <div className="about-cols">
           <div>
@@ -25,11 +25,6 @@ export function About() {
             <p className="about-text">{about.text}</p>
           </div>
         </div>
-        <ul className="about-perks">
-          {about.perks.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
         <TimelapseGuide />
       </div>
     </ArcSection>

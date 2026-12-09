@@ -32,25 +32,25 @@ export function Process() {
   return (
     <ol ref={list} className="relative ml-1 [--p:0]" style={{'--p': 0} as CSSProperties}>
       {/* Track, fill and the travelling bubble */}
-      <span aria-hidden className="absolute top-2 bottom-2 left-[11px] w-0.5 rounded-full bg-ink/12" />
+      <span aria-hidden className="absolute top-2 bottom-2 left-[11px] w-0.5 rounded-full bg-(--card-line)" />
       <span aria-hidden className="absolute top-2 bottom-2 left-[11px] w-0.5 origin-top rounded-full bg-level [transform:scaleY(var(--p))]" />
       <span
         aria-hidden
-        className="absolute left-[12px] h-[54px] w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink/25 bg-bone shadow-[0_6px_18px_-8px_rgb(0_0_0/0.4)]"
+        className="absolute left-[12px] h-[54px] w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border border-(--card-muted) bg-(--card-surface) shadow-[0_6px_18px_-8px_rgb(0_0_0/0.4)]"
         style={{top: 'calc(8px + (100% - 16px) * var(--p))'}}
       >
         <span className="absolute top-1/2 left-1/2 h-5 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-level" />
-        <span className="absolute top-[calc(50%-13px)] left-1 right-1 h-px bg-ink/30" />
-        <span className="absolute top-[calc(50%+12px)] left-1 right-1 h-px bg-ink/30" />
+        <span className="absolute top-[calc(50%-13px)] left-1 right-1 h-px bg-(--card-muted)" />
+        <span className="absolute top-[calc(50%+12px)] left-1 right-1 h-px bg-(--card-muted)" />
       </span>
 
       {howWeWork.steps.map(([title, body], i) => (
         <li key={title} data-step className="group relative pb-[clamp(28px,5vh,52px)] pl-14 last:pb-0">
-          <span className="label absolute top-1 left-0 grid size-6 place-items-center rounded-full bg-bone text-[9px] text-ink/60 ring-1 ring-ink/15 transition-colors duration-500 group-data-[on]:bg-ink group-data-[on]:text-level group-data-[on]:ring-ink">
+          <span className="label absolute top-1 left-0 grid size-6 place-items-center rounded-full bg-(--card-bg) text-[9px] text-(--card-muted) ring-1 ring-(--card-line) transition-colors duration-500 group-data-[on]:bg-level group-data-[on]:text-ink group-data-[on]:ring-level">
             {i + 1}
           </span>
-          <p className="display text-[clamp(18px,1.9vw,30px)] text-ink/55 transition-colors duration-500 group-data-[on]:text-ink">{title}</p>
-          <p className="mt-2 max-w-[48ch] text-[15px] leading-[1.6] text-ink/65 md:text-[16px]">{body}</p>
+          <p className="heading text-[clamp(22px,2.1vw,32px)] text-(--card-muted) transition-colors duration-500 group-data-[on]:text-(--card-text)">{title}</p>
+          <p className="mt-2 max-w-[48ch] text-[15px] leading-[1.6] text-(--card-muted) md:text-[16px]">{body}</p>
         </li>
       ))}
     </ol>

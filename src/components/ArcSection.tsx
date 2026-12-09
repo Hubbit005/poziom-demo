@@ -1,11 +1,13 @@
-import {useEffect, type ReactNode} from 'react';
+import {useEffect, type CSSProperties, type ReactNode} from 'react';
 import {useReveals} from '../hooks/useReveals';
 
 type Props = {
   id?: string;
   labelledBy?: string;
-  /** Card colour: white or warm grey (#F4F1EC). Alternate them down the page. */
-  tone: 'white' | 'warm';
+  /** Light (text on #F4F1EC) or dark (#F4F1EC text on #141414). Alternate them down the page. */
+  tone: 'light' | 'dark';
+  /** Overrides the card colour (e.g. pure white for the first light card). */
+  bg?: string;
   /** Mirror the wave left-to-right. */
   flip?: boolean;
   /** The first card sits right after the hero: its wave does not overlap anything. */
@@ -22,7 +24,7 @@ type Props = {
  * bottom, so it can always be read in full first. Under reduced motion the CSS
  * drops the pinning.
  */
-export function ArcSection({id, labelledBy, tone, flip, first, last, children}: Props) {
+export function ArcSection({id, labelledBy, tone, bg, flip, first, last, children}: Props) {
   const ref = useReveals<HTMLElement>();
 
   // Pin top: 0 for a card shorter than the screen, `100svh - height` (negative)
@@ -51,9 +53,10 @@ export function ArcSection({id, labelledBy, tone, flip, first, last, children}: 
         data-flip={flip || undefined}
         data-first={first || undefined}
         data-last={last || undefined}
+        style={bg ? ({'--card-bg': bg} as CSSProperties) : undefined}
       >
         <svg className="arc-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden focusable="false">
-          <path d="M0 120C420 118 760 102 1000 62C1180 32 1320 8 1440 0V121H0Z" fill="currentColor" />
+          <path d="M0 120C420 118 760 102 1000 62C1180 32 1320 8 1440 0V122H0Z" />
         </svg>
         <div className="arc-body">{children}</div>
       </section>

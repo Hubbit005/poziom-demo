@@ -95,6 +95,47 @@ body {
   font-weight: 700;
 }
 
+/* Card colours. Plain sections use the light defaults; an ArcSection sets them
+   per card (see `.arc` below): background, text, secondary text, hairlines,
+   the ruler and the raised surface (cards, table) inside it. */
+:root {
+  --card-bg: #f4f1ec;
+  --card-text: #0e0e0e;
+  --card-muted: rgb(14 14 14 / 0.65);
+  --card-line: rgb(14 14 14 / 0.12);
+  --card-ruler: rgb(30 58 50 / 0.35);
+  --card-surface: #e6e4e0;
+}
+
+/* Section and card headings: Lexend, ordinary case, like the "O firmie" title.
+   The yellow marker sits under the <em> line; on dark cards it is a thin
+   underline instead, so light type never sits on yellow. */
+.heading {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.section-title {
+  font-size: clamp(32px, 4vw, 56px);
+}
+.heading em {
+  font-style: normal;
+  color: inherit;
+  background: linear-gradient(transparent 62%, var(--color-level) 62%, var(--color-level) 92%, transparent 92%);
+  padding: 0 0.04em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.arc[data-tone='dark'] .heading em {
+  background: linear-gradient(transparent 86%, var(--color-level) 86%, var(--color-level) 96%, transparent 96%);
+}
+.section-ruler {
+  color: var(--card-ruler);
+  opacity: 1;
+}
+
 /* Spirit-level rule: a hairline with graduation ticks every 8 px, a taller
    tick every 64 px. Used as the section separator on ivory. */
 .ruler {
@@ -517,8 +558,14 @@ html[data-nav-solid] .nav-link:focus-visible {
 .arc[data-first] {
   margin-top: 0;
 }
-.arc[data-tone='white'] { --tone: #fff; }
-.arc[data-tone='warm'] { --tone: #f4f1ec; }
+.arc[data-tone='dark'] {
+  --card-bg: #141414;
+  --card-text: #f4f1ec;
+  --card-muted: rgb(244 241 236 / 0.65);
+  --card-line: rgb(244 241 236 / 0.2);
+  --card-ruler: rgb(244 241 236 / 0.2);
+  --card-surface: #1f1f1f;
+}
 .arc {
   display: flex;
   flex-direction: column;
@@ -536,18 +583,20 @@ html[data-nav-solid] .nav-link:focus-visible {
   display: block;
   width: 100%;
   height: var(--wave);
-  margin-bottom: -1px;
-  color: var(--tone);
+  margin-bottom: -2px;
   overflow: visible;
   filter: drop-shadow(0 -20px 40px rgb(0 0 0 / 0.12));
+}
+.arc-wave path {
+  fill: var(--card-bg);
 }
 .arc[data-flip] .arc-wave {
   transform: scaleX(-1);
 }
 .arc-body {
   flex: 1;
-  background: var(--tone);
-  color: var(--color-ink);
+  background: var(--card-bg);
+  color: var(--card-text);
   padding: 24px 40px calc(var(--wave) + clamp(48px, 8vh, 96px));
 }
 .arc[data-last] .arc-body {
@@ -635,20 +684,6 @@ html[data-nav-solid] .nav-link:focus-visible {
   line-height: 1.6;
   color: #3a3a38;
 }
-.about-perks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  margin-top: 40px;
-  font-size: 15px;
-  font-weight: 500;
-}
-.about-perks li:not(:last-child)::after {
-  content: '·';
-  margin-left: 12px;
-  color: var(--color-level-deep);
-  font-weight: 700;
-}
 .about-video {
   display: block;
   width: 100%;
@@ -665,7 +700,6 @@ html[data-nav-solid] .nav-link:focus-visible {
 }
 @media (max-width: 767.98px) {
   .about-text { font-size: 17px; }
-  .about-perks { margin-top: 28px; }
 }
 
 /* ---- Time-lapse guide: video, price card, ladder, controls ------------------ */
@@ -761,7 +795,7 @@ html[data-nav-solid] .nav-link:focus-visible {
   width: 2px;
   border-radius: 2px;
 }
-.guide-track { background: rgb(14 14 14 / 0.12); }
+.guide-track { background: var(--card-line); }
 .guide-fill {
   background: #f5c400;
   transform-origin: top;
@@ -773,10 +807,10 @@ html[data-nav-solid] .nav-link:focus-visible {
   align-items: center;
   gap: 16px;
   text-align: left;
-  color: rgb(14 14 14 / 0.5);
+  color: var(--card-muted);
   transition: color 0.3s ease;
 }
-.guide-step[data-on] { color: var(--color-ink); }
+.guide-step[data-on] { color: var(--card-text); }
 .guide-dot {
   position: relative;
   z-index: 1;
@@ -785,14 +819,13 @@ html[data-nav-solid] .nav-link:focus-visible {
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 2px solid rgb(14 14 14 / 0.2);
+  border: 2px solid var(--card-line);
   border-radius: 50%;
-  background: #fff;
+  background: var(--card-bg);
   font-size: 11px;
   font-weight: 700;
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
-.arc[data-tone='warm'] .guide-dot { background: #f4f1ec; }
 .guide-step[data-on] .guide-dot,
 .guide-step[data-done] .guide-dot {
   border-color: #f5c400;
@@ -806,7 +839,7 @@ html[data-nav-solid] .nav-link:focus-visible {
   font-weight: 600;
   line-height: 1.25;
 }
-.guide-step:hover { color: var(--color-ink); }
+.guide-step:hover { color: var(--card-text); }
 .guide-step:focus-visible { outline: 2px solid #f5c400; outline-offset: 4px; border-radius: 12px; }
 .guide-controls {
   grid-area: controls;
@@ -840,14 +873,14 @@ html[data-nav-solid] .nav-link:focus-visible {
   min-width: 5.5em;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
-  color: rgb(14 14 14 / 0.6);
+  color: var(--card-muted);
 }
 .guide-speed {
   display: flex;
   gap: 4px;
   padding: 3px;
   border-radius: 9999px;
-  background: rgb(14 14 14 / 0.07);
+  background: var(--card-line);
 }
 .guide-speed button {
   height: 34px;
@@ -856,11 +889,11 @@ html[data-nav-solid] .nav-link:focus-visible {
   border-radius: 9999px;
   font-size: 13px;
   font-weight: 600;
-  color: rgb(14 14 14 / 0.65);
+  color: var(--card-muted);
 }
 .guide-speed button[aria-pressed='true'] {
-  background: var(--color-ink);
-  color: #fff;
+  background: var(--card-text);
+  color: var(--card-bg);
 }
 @media (max-width: 899.98px) {
   .guide {

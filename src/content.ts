@@ -49,7 +49,6 @@ export const about = {
   title: ['Jedna ekipa.', 'Od skucia po silikon.'],
   // PRZYKŁAD: opis i atuty do potwierdzenia z klientem.
   text: 'Robimy łazienki pod klucz w Gorzowie i okolicy. Skuwamy, kładziemy nowe instalacje, układamy płytki wielkoformatowe i montujemy meble na wymiar. Cenę dostajesz na piśmie przed startem i ona się nie zmienia.',
-  perks: ['Stała cena na piśmie', 'Wycena ze zdjęć', 'Jedna ekipa od A do Z', 'Meble na wymiar'],
   video: {
     src: `${import.meta.env.BASE_URL}media/timelapse.mp4`,
     poster: `${import.meta.env.BASE_URL}media/timelapse-poster.webp`,
