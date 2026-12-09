@@ -9,7 +9,6 @@ import Lenis from 'lenis';
 type Tick = (time: number) => void;
 
 const subscribers = new Set<Tick>();
-const drivers = new Set<Tick>();
 let lenis: Lenis | null = null;
 
 export function startScroll(reducedMotion: boolean): () => void {
@@ -20,8 +19,6 @@ export function startScroll(reducedMotion: boolean): () => void {
   let raf = 0;
   const loop = (time: number) => {
     lenis?.raf(time);
-    // Drivers (the tour) set the scroll position before anything reads it.
-    drivers.forEach((fn) => fn(time));
     subscribers.forEach((fn) => fn(time));
     raf = requestAnimationFrame(loop);
   };
@@ -41,32 +38,10 @@ export function onFrame(fn: Tick): () => void {
   };
 }
 
-/** Like `onFrame`, but runs before every `onFrame` subscriber in the same frame. */
-export function onBeforeFrame(fn: Tick): () => void {
-  drivers.add(fn);
-  return () => {
-    drivers.delete(fn);
-  };
-}
-
-/**
- * Anything that wants to know when the user takes the page over (a nav link,
- * a stage link) — the autoplay tour listens here so it can stand down.
- */
-const takeoverListeners = new Set<() => void>();
-
-export function onTakeover(fn: () => void): () => void {
-  takeoverListeners.add(fn);
-  return () => {
-    takeoverListeners.delete(fn);
-  };
-}
-
 /** Smooth-scrolls to an in-page hash like `#services`, or to the top for `#top`. */
 export function scrollToHash(hash: string, {onComplete}: {onComplete?: () => void} = {}) {
   const target = hash === '#top' ? 0 : document.querySelector<HTMLElement>(hash);
   if (target === null) return;
-  takeoverListeners.forEach((fn) => fn());
   if (lenis) {
     lenis.scrollTo(target, {duration: 1.6, onComplete: () => onComplete?.()});
   } else {
