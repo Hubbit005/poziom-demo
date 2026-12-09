@@ -33,20 +33,27 @@ export const hero = {
   /** The giant word behind the worker. */
   word: 'POZIOM',
   tagline: 'Wykończenia wnętrz',
-  eyebrow: 'Wojciech Raniś · Gorzów Wlkp.',
   /** The page's h1. */
   headline: 'Łazienki, które trzymają poziom.',
-  // PRZYKŁAD: zdanie o stałej cenie do potwierdzenia z klientem.
-  /** Desktop only; phones skip it. */
-  lead: 'Od skucia starych płytek po ostatni silikon. Jedna ekipa, stała cena na piśmie, meble na wymiar.',
   quoteArrow: 'Bezpłatna wycena →',
-  tour: 'Zobacz remont →',
-  // PRZYKŁAD: atuty do potwierdzenia z klientem.
-  perks: ['Stała cena na piśmie', 'Wycena ze zdjęć', 'Jedna ekipa od A do Z', 'Meble na wymiar'],
   image: {
     bg: `${import.meta.env.BASE_URL}hero/hero-tlo.webp`,
     figure: `${import.meta.env.BASE_URL}hero/hero-postac.webp`,
     alt: 'Fachowiec POZIOM w wykończonej łazience',
+  },
+};
+
+/** The white "O firmie" section that slides up over the pinned hero. */
+export const about = {
+  label: 'O firmie',
+  title: ['Jedna ekipa.', 'Od skucia po silikon.'],
+  // PRZYKŁAD: opis i atuty do potwierdzenia z klientem.
+  text: 'Robimy łazienki pod klucz w Gorzowie i okolicy. Skuwamy, kładziemy nowe instalacje, układamy płytki wielkoformatowe i montujemy meble na wymiar. Cenę dostajesz na piśmie przed startem i ona się nie zmienia.',
+  perks: ['Stała cena na piśmie', 'Wycena ze zdjęć', 'Jedna ekipa od A do Z', 'Meble na wymiar'],
+  video: {
+    src: `${import.meta.env.BASE_URL}media/timelapse.mp4`,
+    poster: `${import.meta.env.BASE_URL}frames/d/c001.webp`,
+    label: 'Time-lapse remontu łazienki: od surowego pomieszczenia po gotową łazienkę',
   },
 };
 
