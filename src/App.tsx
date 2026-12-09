@@ -3,6 +3,7 @@ import {scrollToY, startScroll} from './lib/scroll';
 import {useReducedMotion} from './hooks/useReducedMotion';
 import {Nav} from './components/Nav';
 import {Hero} from './components/Hero';
+import {About} from './components/About';
 import {Stage} from './components/Stage';
 import {Showcase} from './components/Showcase';
 import {Footer} from './components/Footer';
@@ -10,7 +11,6 @@ import {QuoteDrawer} from './components/QuoteDrawer';
 import {MobileBar} from './components/MobileBar';
 import {Preloader} from './components/Preloader';
 import {AutoplayControls} from './components/AutoplayControls';
-import {CallDot} from './components/QuoteCta';
 
 export default function App() {
   const reduced = useReducedMotion();
@@ -37,13 +37,15 @@ export default function App() {
       <Preloader progress={progress} />
       <Nav />
       <main>
-        <Hero onReady={onReady} />
+        <div className="hero-stack">
+          <Hero onReady={onReady} />
+          <About />
+        </div>
         <Stage />
         <Showcase />
       </main>
       <Footer />
       <MobileBar />
-      <CallDot />
       <AutoplayControls />
       <QuoteDrawer />
       <div className="grain" aria-hidden />
