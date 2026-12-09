@@ -502,27 +502,35 @@ html[data-nav-solid] .nav-link:focus-visible {
 /* ---- Arc sections: each card slides up over the one before ------------------
    The wave sits on top of the card (transparent above the curve, so the
    previous card shows through) and overlaps the previous card by its own
-   height. A card that fits the screen is pinned (sticky) with a full-screen
-   floor, so the next one slides over it; a taller card scrolls normally and is
-   never clipped. */
+   height. Every card is pinned (sticky) with a full-screen floor: a short one
+   at the top, a tall one by its bottom edge (so it scrolls through whole first),
+   then the next card slides over it. `--stick-top` is set per card from its
+   height by a ResizeObserver (see ArcSection). The last card is not pinned. */
 .arc {
   --wave: 120px;
-  position: relative;
+  position: sticky;
+  top: var(--stick-top, 0px);
   z-index: 10;
+  min-height: 100svh;
   margin-top: calc(var(--wave) * -1);
-  scroll-margin-top: calc(var(--wave) - 72px);
 }
 .arc[data-first] {
   margin-top: 0;
 }
 .arc[data-tone='white'] { --tone: #fff; }
 .arc[data-tone='warm'] { --tone: #f4f1ec; }
-.arc[data-sticky] {
-  position: sticky;
-  top: 0;
+.arc {
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
+}
+.arc[data-last] {
+  position: relative;
+  min-height: 0;
+}
+.arc-anchor {
+  display: block;
+  height: 0;
+  scroll-margin-top: 72px;
 }
 .arc-wave {
   display: block;
@@ -530,6 +538,8 @@ html[data-nav-solid] .nav-link:focus-visible {
   height: var(--wave);
   margin-bottom: -1px;
   color: var(--tone);
+  overflow: visible;
+  filter: drop-shadow(0 -20px 40px rgb(0 0 0 / 0.12));
 }
 .arc[data-flip] .arc-wave {
   transform: scaleX(-1);
@@ -543,8 +553,45 @@ html[data-nav-solid] .nav-link:focus-visible {
 .arc[data-last] .arc-body {
   padding-bottom: clamp(64px, 10vh, 120px);
 }
+/* The card underneath darkens a little as this one covers it. The driver is a
+   plain, unpinned element one screen tall, laid just above the card's top edge
+   (margins net to zero, so it takes no room) and painted between the two
+   cards. Its own scroll timeline runs while the card's top travels from the
+   bottom of the screen to the top. The tint overflows down so it also shows
+   through the transparent part of the wave. Without scroll-driven animations
+   there is no tint. */
+.arc-dim {
+  display: none;
+}
+@supports (animation-timeline: view()) {
+  .arc-dim {
+    --wave: 120px;
+    display: block;
+    position: relative;
+    z-index: 10;
+    height: 100svh;
+    margin: calc(-100svh - var(--wave)) 0 var(--wave);
+    pointer-events: none;
+    opacity: 0;
+    animation: arc-dim linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+  .arc-dim[data-first] {
+    margin: -100svh 0 0;
+  }
+  .arc-dim::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 calc(var(--wave) * -1) 0;
+    background: rgb(0 0 0 / 0.15);
+  }
+}
+@keyframes arc-dim {
+  to { opacity: 1; }
+}
 @media (max-width: 767.98px) {
-  .arc { --wave: 60px; }
+  .arc, .arc-dim { --wave: 60px; }
   .arc-body { padding-inline: 20px; }
 }
 
@@ -893,7 +940,8 @@ html[data-nav-solid] .nav-link:focus-visible {
   .btn-glass.btn-fx::after { animation: none !important; opacity: 0 !important; }
   .site-nav, .site-nav::before, .nav-brand, .nav-list, .nav-tagline { transition: none; }
   .hero-page { position: relative; }
-  .arc[data-sticky] { position: relative; min-height: 0; }
+  .arc { position: relative; min-height: 0; }
+  .arc-dim { display: none !important; }
   .guide-card { transition: none; }
   [data-reveal] { transition: none; opacity: 1; transform: none; filter: none; }
 }

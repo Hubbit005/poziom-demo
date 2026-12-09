@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState, type ReactNode} from 'react';
+import {useEffect, type ReactNode} from 'react';
 import {useReveals} from '../hooks/useReveals';
 
 type Props = {
@@ -17,56 +17,46 @@ type Props = {
 
 /**
  * One card of the stack. Its top edge is a wave (transparent above the curve,
- * so the card before shows through). When the whole card fits the screen it is
- * pinned (`position: sticky`, full-screen floor) and the next card slides over
- * it; a taller card scrolls normally, so nothing is ever clipped. Under
- * reduced motion the CSS drops the pinning.
+ * so the card before shows through). Every card is pinned (`position: sticky`)
+ * and the next one slides over it: a short card by its top, a tall one by its
+ * bottom, so it can always be read in full first. Under reduced motion the CSS
+ * drops the pinning.
  */
 export function ArcSection({id, labelledBy, tone, flip, first, last, children}: Props) {
   const ref = useReveals<HTMLElement>();
-  const wave = useRef<SVGSVGElement>(null);
-  const body = useRef<HTMLDivElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
-  const [sticky, setSticky] = useState(false);
 
+  // Pin top: 0 for a card shorter than the screen, `100svh - height` (negative)
+  // for a taller one, so its bottom edge is the one that sticks. Set from the
+  // card's own height; no scroll listener.
   useEffect(() => {
-    const measure = () => {
-      const w = wave.current;
-      const b = body.current;
-      const i = inner.current;
-      if (!w || !b || !i) return;
-      const cs = getComputedStyle(b);
-      const need = w.getBoundingClientRect().height + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + i.offsetHeight;
-      setSticky(need <= window.innerHeight);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(inner.current!);
-    window.addEventListener('resize', measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, []);
+    const el = ref.current;
+    if (!el || last) return;
+    const apply = () => el.style.setProperty('--stick-top', `min(0px, calc(100svh - ${el.offsetHeight}px))`);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref, last]);
 
   return (
-    <section
-      ref={ref}
-      id={id}
-      aria-labelledby={labelledBy}
-      className="arc on-light"
-      data-tone={tone}
-      data-flip={flip || undefined}
-      data-first={first || undefined}
-      data-last={last || undefined}
-      data-sticky={sticky || undefined}
-    >
-      <svg ref={wave} className="arc-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden focusable="false">
-        <path d="M0 120C420 118 760 102 1000 62C1180 32 1320 8 1440 0V121H0Z" fill="currentColor" />
-      </svg>
-      <div ref={body} className="arc-body">
-        <div ref={inner}>{children}</div>
-      </div>
-    </section>
+    <>
+      {/* Scroll target in normal flow: a pinned card's own top is not where it sits in the page. */}
+      {id && <span id={id} className="arc-anchor" aria-hidden />}
+      <span className="arc-dim" data-first={first || undefined} aria-hidden />
+      <section
+        ref={ref}
+        aria-labelledby={labelledBy}
+        className="arc on-light"
+        data-tone={tone}
+        data-flip={flip || undefined}
+        data-first={first || undefined}
+        data-last={last || undefined}
+      >
+        <svg className="arc-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden focusable="false">
+          <path d="M0 120C420 118 760 102 1000 62C1180 32 1320 8 1440 0V121H0Z" fill="currentColor" />
+        </svg>
+        <div className="arc-body">{children}</div>
+      </section>
+    </>
   );
 }
