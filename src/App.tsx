@@ -4,13 +4,11 @@ import {useReducedMotion} from './hooks/useReducedMotion';
 import {Nav} from './components/Nav';
 import {Hero} from './components/Hero';
 import {About} from './components/About';
-import {Stage} from './components/Stage';
 import {Showcase} from './components/Showcase';
 import {Footer} from './components/Footer';
 import {QuoteDrawer} from './components/QuoteDrawer';
 import {MobileBar} from './components/MobileBar';
 import {Preloader} from './components/Preloader';
-import {AutoplayControls} from './components/AutoplayControls';
 
 export default function App() {
   const reduced = useReducedMotion();
@@ -40,13 +38,11 @@ export default function App() {
         <div className="hero-stack">
           <Hero onReady={onReady} />
           <About />
+          <Showcase />
         </div>
-        <Stage />
-        <Showcase />
       </main>
       <Footer />
       <MobileBar />
-      <AutoplayControls />
       <QuoteDrawer />
       <div className="grain" aria-hidden />
     </div>

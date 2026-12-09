@@ -24,7 +24,7 @@ export type NavItem = {label: string; href: string};
 
 export const nav: NavItem[] = [
   {label: 'Usługi', href: '#uslugi'},
-  {label: 'Jak pracujemy', href: '#film'},
+  {label: 'Jak pracujemy', href: '#proces'},
   {label: 'Cennik', href: '#cennik'},
   {label: 'Kontakt', href: '#kontakt'},
 ];
@@ -52,59 +52,12 @@ export const about = {
   perks: ['Stała cena na piśmie', 'Wycena ze zdjęć', 'Jedna ekipa od A do Z', 'Meble na wymiar'],
   video: {
     src: `${import.meta.env.BASE_URL}media/timelapse.mp4`,
-    poster: `${import.meta.env.BASE_URL}frames/d/c001.webp`,
+    poster: `${import.meta.env.BASE_URL}media/timelapse-poster.webp`,
     label: 'Time-lapse remontu łazienki: od surowego pomieszczenia po gotową łazienkę',
   },
 };
 
-/** The band between the hero and the film. */
-export const filmIntro = {
-  title: 'Zobacz, jak wygląda remont krok po kroku',
-  down: 'Przewiń do filmu',
-};
-
-/** The time-lapse tour ("Zobacz remont krok po kroku"). */
-export const tour = {
-  loading: 'Ładuję…',
-  fast: '2×',
-  paused: 'Wstrzymano',
-};
-
-export type Stage = {
-  id: string;
-  index: string;
-  name: [string, string];
-  /** The price-list row that gets the anchor `#cennik-<id>`. */
-  priceRow: string;
-};
-
 export const media = (f: string) => `${import.meta.env.BASE_URL}media/${f}`;
-
-export const stages: Stage[] = [
-  {
-    id: 'instalacje',
-    index: '01',
-    name: ['Skuwanie', 'i instalacje'],
-    priceRow: 'Punkt wodno-kanalizacyjny z materiałem',
-  },
-  {
-    id: 'plytki',
-    index: '02',
-    name: ['Płytki', 'wielkoformatowe'],
-    priceRow: 'Układanie glazury',
-  },
-  {
-    id: 'montaz',
-    index: '03',
-    name: ['Montaż', 'i odbiór'],
-    priceRow: 'Montaż kabiny prysznicowej',
-  },
-];
-
-export const outro = {
-  line1: 'Od skucia',
-  line2: 'po ostatni silikon.',
-};
 
 export const project = {
   eyebrow: 'Realizacja',
@@ -178,6 +131,31 @@ export const pricing = {
   note: 'Ceny orientacyjne robocizny. Dokładna wycena po oględzinach.',
 };
 
+/** Price shown for a price-list row (looked up, never typed twice). */
+const priceOf = (row: string) => pricing.rows.find(([k]) => k === row)?.[1] ?? '';
+
+/** The time-lapse split into three equal stages; prices come from `pricing`. */
+export const guide = {
+  stages: [
+    {name: 'Skuwanie i instalacje', items: [{label: 'Punkt wod.-kan. z materiałem', price: priceOf('Punkt wodno-kanalizacyjny z materiałem')}]},
+    {name: 'Płytki wielkoformatowe', items: [{label: 'Gres i płytki 120×60', price: priceOf('Układanie gresu i płytek wielkoformatowych')}]},
+    {
+      name: 'Montaż i odbiór',
+      items: [
+        {label: 'Kabina', price: priceOf('Montaż kabiny prysznicowej')},
+        {label: 'WC podwieszane', price: priceOf('Montaż WC podwieszanego ze stelażem')},
+      ],
+    },
+  ],
+  ui: {
+    ladder: 'Etapy remontu',
+    play: 'Odtwórz',
+    pause: 'Wstrzymaj',
+    seek: 'Postęp filmu',
+    speed: 'Prędkość odtwarzania',
+  },
+};
+
 // PRZYKŁAD: opinie przykładowe, do zastąpienia prawdziwymi opiniami klientów.
 export const reviews = {
   eyebrow: 'Opinie',
@@ -207,7 +185,7 @@ export const footer = {
     [
       'Usługi',
       [
-        ['Łazienki pod klucz', '#film'],
+        ['Łazienki pod klucz', '#realizacja'],
         ['Wykończenia wnętrz', '#uslugi'],
         ['Budowa i elewacje', '#uslugi'],
       ],

@@ -1,15 +1,10 @@
 import type {CSSProperties, ReactNode} from 'react';
-import {contact, cta, howWeWork, pricing, project, reviews, services, stages} from '../content';
+import {contact, cta, howWeWork, pricing, project, reviews, services} from '../content';
 import {quoteStore} from '../lib/quote';
 import {useReveals} from '../hooks/useReveals';
 import {BeforeAfter} from './BeforeAfter';
 import {Process} from './Process';
-
-/** Rows a stage window links to get `cennik-<stage id>`, e.g. `cennik-plytki`. */
-const rowId = (label: string) => {
-  const stage = stages.find((s) => s.priceRow === label);
-  return stage ? `cennik-${stage.id}` : undefined;
-};
+import {ArcSection} from './ArcSection';
 
 const d = (ms: number) => ({'--d': `${ms}ms`}) as CSSProperties;
 
@@ -41,19 +36,16 @@ function Head({eyebrow, title, aside}: {eyebrow: string; title: [string, string]
 }
 
 /**
- * After the film unpins: an ivory sheet with rounded shoulders rises over the
- * finished bathroom, holding the project, the other services, the process,
- * the price list, reviews and a last call to action.
+ * The cards after "O firmie": the project (before/after), the other services,
+ * the process and the price list each slide over the one before (ArcSection);
+ * reviews and the last call to action follow as a plain section.
  */
 export function Showcase() {
-  const ref = useReveals<HTMLElement>();
+  const reviewsRef = useReveals<HTMLElement>();
 
   return (
-    <section
-      ref={ref}
-      id="realizacja"
-      className="on-light relative z-10 -mt-[12svh] rounded-t-[clamp(28px,4vw,64px)] bg-bone px-5 pt-[clamp(72px,12vh,140px)] pb-[clamp(64px,10vh,120px)] text-ink md:px-10"
-    >
+    <>
+      <ArcSection id="realizacja" tone="warm" flip>
       <div className="mx-auto max-w-[1680px]">
         {/* ---- Realizacja ------------------------------------------------ */}
         <Head
@@ -121,8 +113,13 @@ export function Showcase() {
           </a>
         </div>
 
+      </div>
+      </ArcSection>
+
+      <ArcSection id="uslugi" tone="white">
+      <div className="mx-auto max-w-[1680px]">
         {/* ---- Pozostałe usługi ------------------------------------------- */}
-        <div id="uslugi" className="mt-[clamp(80px,14vh,160px)]">
+        <div>
           <Head eyebrow={services.eyebrow} title={['Nie tylko', 'łazienki']} />
           <div className="mt-[clamp(28px,5vh,56px)] grid gap-5 md:grid-cols-12">
             {services.items.map((s, i) => (
@@ -156,8 +153,13 @@ export function Showcase() {
           </div>
         </div>
 
+      </div>
+      </ArcSection>
+
+      <ArcSection id="proces" tone="warm" flip>
+      <div className="mx-auto max-w-[1680px]">
         {/* ---- Jak pracujemy ---------------------------------------------- */}
-        <div id="proces" className="mt-[clamp(80px,14vh,160px)]">
+        <div>
           <Head eyebrow={howWeWork.eyebrow} title={howWeWork.title as [string, string]} />
           <div className="mt-[clamp(36px,6vh,72px)] grid gap-10 md:grid-cols-12">
             <div className="md:col-span-7 md:col-start-5">
@@ -166,8 +168,13 @@ export function Showcase() {
           </div>
         </div>
 
+      </div>
+      </ArcSection>
+
+      <ArcSection id="cennik" tone="white" last>
+      <div className="mx-auto max-w-[1680px]">
         {/* ---- Cennik ----------------------------------------------------- */}
-        <div id="cennik" className="mt-[clamp(80px,14vh,160px)] scroll-mt-20">
+        <div>
           <Head eyebrow={pricing.eyebrow} title={pricing.title as [string, string]} />
           <div data-reveal className="fab-gutter mt-[clamp(28px,5vh,56px)] overflow-hidden rounded-[24px] bg-bone-2">
             <table className="w-full text-left">
@@ -186,8 +193,7 @@ export function Showcase() {
                 {pricing.rows.map(([k, v]) => (
                   <tr
                     key={k}
-                    id={rowId(k)}
-                    className="scroll-mt-[35svh] border-t border-ink/10 transition-colors hover:bg-bone"
+                    className="border-t border-ink/10 transition-colors hover:bg-bone"
                   >
                     <th scope="row" className="px-5 py-4 text-[15px] font-medium md:px-8 md:py-5 md:text-[16px]">
                       {k}
@@ -207,8 +213,13 @@ export function Showcase() {
           </p>
         </div>
 
+      </div>
+      </ArcSection>
+
+      <section ref={reviewsRef} className="on-light relative z-10 bg-[#f4f1ec] px-5 pt-[clamp(64px,10vh,120px)] pb-[clamp(64px,10vh,120px)] text-ink md:px-10">
+      <div className="mx-auto max-w-[1680px]">
         {/* ---- Opinie ----------------------------------------------------- */}
-        <div className="mt-[clamp(80px,14vh,160px)]">
+        <div>
           <Head eyebrow={reviews.eyebrow} title={['Co mówią', 'klienci']} />
           <ul className="mt-[clamp(28px,5vh,56px)] grid gap-5 md:grid-cols-3">
             {reviews.items.map((r, i) => (
@@ -243,6 +254,7 @@ export function Showcase() {
           </button>
         </div>
       </div>
-    </section>
+      </section>
+    </>
   );
 }

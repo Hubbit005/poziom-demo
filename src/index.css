@@ -499,22 +499,102 @@ html[data-nav-solid] .nav-link:focus-visible {
   color: var(--color-level-deep);
 }
 
-/* ---- About: slides up over the pinned hero --------------------------------- */
-.about {
-  position: relative;
+/* ---- Arc sections: each card slides up over the one before ------------------
+   The wave sits on top of the card (transparent above the curve, so the
+   previous card shows through) and overlaps the previous card by its own
+   height. Every card is pinned (sticky) with a full-screen floor: a short one
+   at the top, a tall one by its bottom edge (so it scrolls through whole first),
+   then the next card slides over it. `--stick-top` is set per card from its
+   height by a ResizeObserver (see ArcSection). The last card is not pinned. */
+.arc {
+  --wave: 120px;
+  position: sticky;
+  top: var(--stick-top, 0px);
   z-index: 10;
+  min-height: 100svh;
+  margin-top: calc(var(--wave) * -1);
 }
-.about-wave {
+.arc[data-first] {
+  margin-top: 0;
+}
+.arc[data-tone='white'] { --tone: #fff; }
+.arc[data-tone='warm'] { --tone: #f4f1ec; }
+.arc {
+  display: flex;
+  flex-direction: column;
+}
+.arc[data-last] {
+  position: relative;
+  min-height: 0;
+}
+.arc-anchor {
+  display: block;
+  height: 0;
+  scroll-margin-top: 72px;
+}
+.arc-wave {
   display: block;
   width: 100%;
-  height: 120px;
+  height: var(--wave);
   margin-bottom: -1px;
+  color: var(--tone);
+  overflow: visible;
+  filter: drop-shadow(0 -20px 40px rgb(0 0 0 / 0.12));
 }
-.about-body {
-  background: #fff;
+.arc[data-flip] .arc-wave {
+  transform: scaleX(-1);
+}
+.arc-body {
+  flex: 1;
+  background: var(--tone);
   color: var(--color-ink);
-  padding: 24px 40px 96px;
+  padding: 24px 40px calc(var(--wave) + clamp(48px, 8vh, 96px));
 }
+.arc[data-last] .arc-body {
+  padding-bottom: clamp(64px, 10vh, 120px);
+}
+/* The card underneath darkens a little as this one covers it. The driver is a
+   plain, unpinned element one screen tall, laid just above the card's top edge
+   (margins net to zero, so it takes no room) and painted between the two
+   cards. Its own scroll timeline runs while the card's top travels from the
+   bottom of the screen to the top. The tint overflows down so it also shows
+   through the transparent part of the wave. Without scroll-driven animations
+   there is no tint. */
+.arc-dim {
+  display: none;
+}
+@supports (animation-timeline: view()) {
+  .arc-dim {
+    --wave: 120px;
+    display: block;
+    position: relative;
+    z-index: 10;
+    height: 100svh;
+    margin: calc(-100svh - var(--wave)) 0 var(--wave);
+    pointer-events: none;
+    opacity: 0;
+    animation: arc-dim linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+  .arc-dim[data-first] {
+    margin: -100svh 0 0;
+  }
+  .arc-dim::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 calc(var(--wave) * -1) 0;
+    background: rgb(0 0 0 / 0.15);
+  }
+}
+@keyframes arc-dim {
+  to { opacity: 1; }
+}
+@media (max-width: 767.98px) {
+  .arc, .arc-dim { --wave: 60px; }
+  .arc-body { padding-inline: 20px; }
+}
+
 .about-inner {
   max-width: 1200px;
   margin: 0 auto;
@@ -584,50 +664,247 @@ html[data-nav-solid] .nav-link:focus-visible {
   }
 }
 @media (max-width: 767.98px) {
-  .about-wave { height: 60px; }
-  .about-body { padding: 16px 20px 56px; }
   .about-text { font-size: 17px; }
   .about-perks { margin-top: 28px; }
-  .about-video { margin-top: 40px; border-radius: 48px 0 0 0; }
 }
 
-/* ---- Between the hero and the film ------------------------------------------ */
-.film-intro {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  min-height: 40vh;
-  padding: 48px 24px;
-  background: #0f0f0e;
-  text-align: center;
-}
-.film-intro-title {
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: clamp(24px, 3vw, 40px);
-  line-height: 1.2;
-  color: #fff;
-  text-wrap: balance;
-}
-.film-intro-down {
+/* ---- Time-lapse guide: video, price card, ladder, controls ------------------ */
+.guide {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-areas:
+    'media ladder'
+    'controls .';
+  gap: 20px 40px;
+  margin-top: 64px;
+}
+.guide-media {
+  grid-area: media;
+  /* clip-path would cut a box-shadow, so the shadow is a drop-shadow outside it */
+  filter: drop-shadow(0 26px 22px rgb(0 0 0 / 0.22));
+}
+.guide-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-ink);
+  clip-path: url(#guide-clip-d);
+}
+.guide-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.guide-cards {
+  position: absolute;
+  left: 28px;
+  bottom: 30px;
+  display: grid;
+  max-width: min(460px, calc(100% - 56px));
+}
+.guide-card {
+  grid-area: 1 / 1;
+  padding: 14px 18px 15px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-left: 3px solid #f5c400;
+  border-radius: 18px;
+  background: rgb(14 14 14 / 0.6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.guide-card[data-on] {
+  opacity: 1;
+}
+.guide-card-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.guide-card-title span {
+  margin-right: 8px;
+  color: #f5c400;
+}
+.guide-card-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 6px;
+  font-size: 14px;
+  color: rgb(255 255 255 / 0.85);
+}
+.guide-card-items li:not(:last-child)::after {
+  content: '·';
+  margin-left: 10px;
+  color: rgb(255 255 255 / 0.5);
+}
+.guide-card-items b {
+  color: #f5c400;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.guide-ladder {
+  grid-area: ladder;
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+}
+.guide-track,
+.guide-fill {
+  position: absolute;
+  left: 15px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 2px;
+}
+.guide-track { background: rgb(14 14 14 / 0.12); }
+.guide-fill {
+  background: #f5c400;
+  transform-origin: top;
+  transform: scaleY(var(--p));
+}
+.guide-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  color: rgb(14 14 14 / 0.5);
+  transition: color 0.3s ease;
+}
+.guide-step[data-on] { color: var(--color-ink); }
+.guide-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid rgb(14 14 14 / 0.2);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.arc[data-tone='warm'] .guide-dot { background: #f4f1ec; }
+.guide-step[data-on] .guide-dot,
+.guide-step[data-done] .guide-dot {
+  border-color: #f5c400;
+}
+.guide-step[data-on] .guide-dot {
+  background: #f5c400;
+  color: var(--color-ink);
+}
+.guide-step-name {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.guide-step:hover { color: var(--color-ink); }
+.guide-step:focus-visible { outline: 2px solid #f5c400; outline-offset: 4px; border-radius: 12px; }
+.guide-controls {
+  grid-area: controls;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.guide-play {
+  display: grid;
+  flex: none;
   place-items: center;
   width: 44px;
   height: 44px;
-  color: rgb(255 255 255 / 0.7);
-  transition: color 0.2s ease;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: #fff;
+  transition: background-color 0.2s ease;
 }
-.film-intro-down:hover {
-  color: var(--color-level);
+.guide-play:hover { background: #2b2b2b; }
+.guide-play:focus-visible,
+.guide-speed button:focus-visible { outline: 2px solid #f5c400; outline-offset: 2px; }
+.guide-range {
+  flex: 1 1 180px;
+  min-width: 0;
+  height: 44px;
+  accent-color: #f5c400;
+  cursor: pointer;
 }
-.film-intro-down svg {
-  animation: down-nudge 2.4s ease-in-out infinite;
+.guide-time {
+  min-width: 5.5em;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(14 14 14 / 0.6);
 }
-@keyframes down-nudge {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, 4px, 0); }
+.guide-speed {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgb(14 14 14 / 0.07);
+}
+.guide-speed button {
+  height: 34px;
+  min-width: 48px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(14 14 14 / 0.65);
+}
+.guide-speed button[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: #fff;
+}
+@media (max-width: 899.98px) {
+  .guide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'media'
+      'controls'
+      'ladder';
+    margin-top: 48px;
+  }
+  /* Ladder lies on its side under the video */
+  .guide-ladder {
+    grid-template-rows: none;
+    grid-template-columns: repeat(3, 1fr);
+    padding-top: 4px;
+  }
+  .guide-track,
+  .guide-fill {
+    left: 0;
+    right: 0;
+    top: 19px;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+  .guide-fill {
+    transform-origin: left;
+    transform: scaleX(var(--p));
+  }
+  .guide-step {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+  .guide-step-name { font-size: 13px; }
+}
+@media (max-width: 767.98px) {
+  .guide-frame { clip-path: url(#guide-clip-m); }
+  .guide-cards { left: 14px; bottom: 16px; max-width: calc(100% - 28px); }
+  .guide-card { padding: 10px 12px 11px; border-radius: 14px; }
+  .guide-card-title { font-size: 13px; }
+  .guide-card-items { font-size: 12px; gap: 0 8px; }
+  .guide-speed button { min-width: 44px; padding: 0 10px; }
 }
 
 /* ---- The quote button ------------------------------------------------------ */
@@ -647,57 +924,11 @@ html[data-nav-solid] .nav-link:focus-visible {
   background-size: 250% 100%;
   background-position: 100% 0;
 }
-/* After the tour: one nudge to say "now ask for a quote". */
-html[data-pulse] .quote-cta {
-  animation: cta-pulse 1.1s var(--ease-silk);
-}
-@keyframes cta-pulse {
-  0%, 100% { transform: scale(1); }
-  40% { transform: scale(1.06); }
-}
-
 /* Keeps the price list clear of the corner buttons (desktop). */
 @media (min-width: 768px) {
   .fab-gutter {
     margin-right: max(0px, calc(3vw + 240px - (100vw - min(100vw, 1680px)) / 2 - 40px));
   }
-}
-
-/* ---- The tour ---------------------------------------------------------------- */
-
-/* During the tour only the film: the phone bar fades out (and back after it). */
-.mobile-bar {
-  transition:
-    opacity 0.3s ease,
-    visibility 0s linear 0s;
-}
-html[data-autoplay] .mobile-bar {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity 0.3s ease,
-    visibility 0s linear 0.3s;
-}
-.tour-paused {
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-.tour-paused[data-on] {
-  opacity: 1;
-}
-/* Holding the film: no selection, no callout, no image drag. */
-html[data-autoplay] #film {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-.tour-badge {
-  opacity: 0;
-  transition: opacity 0.15s linear;
-}
-html[data-fast] .tour-badge {
-  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -707,9 +938,10 @@ html[data-fast] .tour-badge {
   .btn-fx:hover,
   .btn-fx:focus-visible { transform: none !important; animation: none !important; box-shadow: none !important; }
   .btn-glass.btn-fx::after { animation: none !important; opacity: 0 !important; }
-  html[data-pulse] .quote-cta { animation: none; }
   .site-nav, .site-nav::before, .nav-brand, .nav-list, .nav-tagline { transition: none; }
   .hero-page { position: relative; }
-  .film-intro-down svg { animation: none; }
+  .arc { position: relative; min-height: 0; }
+  .arc-dim { display: none !important; }
+  .guide-card { transition: none; }
   [data-reveal] { transition: none; opacity: 1; transform: none; filter: none; }
 }
